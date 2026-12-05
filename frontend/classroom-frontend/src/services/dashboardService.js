@@ -16,6 +16,36 @@ const getAuthHeaders = () => {
   };
 };
 
+// ---------------- TIMETABLE APIs ----------------
+
+export const getClassSessions = () => {
+  return api.get("/api/class-sessions", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getPracticalSessions = () => {
+  return api.get("/api/practical-sessions", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const releaseClassSession = (sessionId) => {
+  return api.put(
+    `/api/class-sessions/${sessionId}/release`,
+    null,
+    { headers: getAuthHeaders() }
+  );
+};
+
+export const releasePracticalSession = (sessionId) => {
+  return api.put(
+    `/api/practical-sessions/${sessionId}/release`,
+    null,
+    { headers: getAuthHeaders() }
+  );
+};
+
 // ---------------- STAFF APIs ----------------
 
 // Get all staff

@@ -80,7 +80,12 @@ function Login() {
       }
 
       // Navigate after successful login
-      navigate("/dashboard", { replace: true });
+      const destination = data.role === "ADMIN"
+        ? "/dashboard"
+        : data.role === "TEACHING"
+          ? "/teacher-dashboard"
+          : "/access-denied";
+      navigate(destination, { replace: true });
 
     } catch (err) {
       console.error("Login error:", err);
