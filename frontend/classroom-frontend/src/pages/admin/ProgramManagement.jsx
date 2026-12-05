@@ -179,6 +179,12 @@ function ProgramManagement() {
           <button className="staff-menu-item active" type="button">
             Programs
           </button>
+          <button
+            className="staff-menu-item"
+            onClick={() => navigate("/program-years")}
+          >
+            Program years
+          </button>
         </nav>
         <button className="staff-logout" onClick={handleLogout}>Sign out</button>
       </aside>

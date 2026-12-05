@@ -197,6 +197,24 @@ export const getAllProgramYears = () => {
   });
 };
 
+export const createProgramYear = (programYear) => {
+  return api.post("/api/program-years", programYear, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const updateProgramYear = (programYearId, programYear) => {
+  return api.put(`/api/program-years/${programYearId}`, programYear, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const deleteProgramYear = (programYearId) => {
+  return api.delete(`/api/program-years/${programYearId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
 // Add classroom
 export const createClassroom = (classroomData) => {
   return api.post("/api/classrooms", classroomData, {

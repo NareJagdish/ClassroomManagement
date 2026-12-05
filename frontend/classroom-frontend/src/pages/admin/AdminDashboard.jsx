@@ -104,6 +104,11 @@ function AdminDashboard() {
       path: "/programs",
     },
     {
+      name: "Program Years",
+      icon: <CalendarDays size={19} />,
+      path: "/program-years",
+    },
+    {
       name: "Timetable",
       icon: <CalendarDays size={19} />,
       path: "/timetable",
