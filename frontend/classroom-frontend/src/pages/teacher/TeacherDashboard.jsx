@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, LogOut, RefreshCw } from "lucide-react";
 
@@ -19,13 +19,6 @@ const formatDate = (date) => {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
-};
-
-const startOfWeek = (date) => {
-  const result = new Date(date);
-  result.setHours(0, 0, 0, 0);
-  result.setDate(result.getDate() - ((result.getDay() + 6) % 7));
-  return result;
 };
 
 const getErrorMessage = (error) =>
@@ -71,7 +64,7 @@ function TeacherDashboard() {
     "{}"
   );
 
-  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
+  const [selectedDate, setSelectedDate] = useState(() => formatDate(new Date()));
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busySession, setBusySession] = useState("");
@@ -80,16 +73,8 @@ function TeacherDashboard() {
   const [refreshCount, setRefreshCount] = useState(0);
   const [showBookingForm, setShowBookingForm] = useState(false);
 
-  const weekEnd = useMemo(() => {
-    const date = new Date(weekStart);
-    date.setDate(date.getDate() + 6);
-    return date;
-  }, [weekStart]);
-
   useEffect(() => {
     let active = true;
-    const firstDate = formatDate(weekStart);
-    const lastDate = formatDate(weekEnd);
 
     Promise.resolve()
       .then(() => Promise.all([
@@ -106,8 +91,8 @@ function TeacherDashboard() {
           classResponse,
           practicalResponse,
           bookingResponse,
-          firstDate,
-          lastDate
+          selectedDate,
+          selectedDate
         ));
       })
       .catch((requestError) => {
@@ -125,15 +110,13 @@ function TeacherDashboard() {
     return () => {
       active = false;
     };
-  }, [refreshCount, weekEnd, weekStart]);
+  }, [refreshCount, selectedDate]);
 
-  const moveWeek = (amount) => {
+  const moveDay = (amount) => {
     setLoading(true);
-    setWeekStart((current) => {
-      const next = new Date(current);
-      next.setDate(next.getDate() + amount * 7);
-      return next;
-    });
+    const nextDate = new Date(`${selectedDate}T00:00:00`);
+    nextDate.setDate(nextDate.getDate() + amount);
+    setSelectedDate(formatDate(nextDate));
     setMessage("");
   };
 
@@ -183,18 +166,10 @@ function TeacherDashboard() {
     setRefreshCount((count) => count + 1);
   };
 
-  const sessionsByDate = useMemo(() => {
-    const grouped = new Map();
-    sessions.forEach((session) => {
-      if (!grouped.has(session.sessionDate)) {
-        grouped.set(session.sessionDate, []);
-      }
-      grouped.get(session.sessionDate).push(session);
-    });
-    return grouped;
-  }, [sessions]);
-
-  const weekLabel = `${weekStart.toLocaleDateString()} – ${weekEnd.toLocaleDateString()}`;
+  const dateLabel = new Date(`${selectedDate}T00:00:00`).toLocaleDateString(
+    undefined,
+    { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+  );
   const today = formatDate(new Date());
 
   return (
@@ -202,7 +177,7 @@ function TeacherDashboard() {
       <header className="teacher-header">
         <div>
           <p className="teacher-kicker">CLASSROOM MANAGEMENT</p>
-          <h1>My weekly schedule</h1>
+          <h1>My schedule</h1>
           <p className="teacher-welcome">
             Welcome, {currentUser.staffName || "Teacher"}
           </p>
@@ -213,23 +188,45 @@ function TeacherDashboard() {
         </button>
       </header>
 
-      <section className="teacher-schedule-panel" aria-label="Weekly schedule">
+      <section className="teacher-schedule-panel" aria-label="Daily schedule">
         <div className="teacher-week-controls">
           <div className="teacher-week-navigation">
             <button
               type="button"
-              onClick={() => moveWeek(-1)}
-              aria-label="Previous week"
+              onClick={() => moveDay(-1)}
+              aria-label="Previous day"
             >
               <ChevronLeft size={18} />
             </button>
-            <strong>{weekLabel}</strong>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(event) => {
+                if (!event.target.value) return;
+                setSelectedDate(event.target.value);
+                setLoading(true);
+                setMessage("");
+              }}
+              aria-label="Select schedule date"
+            />
             <button
               type="button"
-              onClick={() => moveWeek(1)}
-              aria-label="Next week"
+              onClick={() => moveDay(1)}
+              aria-label="Next day"
             >
               <ChevronRight size={18} />
+            </button>
+            <button
+              type="button"
+              className="teacher-today-button"
+              onClick={() => {
+                setSelectedDate(today);
+                setLoading(true);
+                setMessage("");
+              }}
+              disabled={selectedDate === today}
+            >
+              Today
             </button>
           </div>
           <button
@@ -262,90 +259,84 @@ function TeacherDashboard() {
         {loading ? (
           <p className="teacher-empty">Loading your schedule…</p>
         ) : sessions.length === 0 ? (
-          <p className="teacher-empty">No lectures or practicals scheduled this week.</p>
+          <p className="teacher-empty">No schedule found for {dateLabel}.</p>
         ) : (
           <div className="teacher-days">
-            {Array.from(sessionsByDate.entries()).map(([date, daySessions]) => (
-              <section className="teacher-day" key={date}>
-                <h2>
-                  {new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
-                    weekday: "long",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                  {date === today && <span className="teacher-today">Today</span>}
-                </h2>
-                <div className="teacher-session-list">
-                  {daySessions.map((session) => {
-                    const isLecture = session.kind === "lecture";
-                    const isPractical = session.kind === "practical";
-                    const isBooking = session.kind === "booking";
-                    const id = isLecture
-                      ? session.sessionId
-                      : isPractical
-                        ? session.practicalSessionId
-                        : session.bookingId;
-                    const hasClassroom = isLecture
-                      || (isBooking && session.classroomId != null);
-                    const startAt = new Date(
-                      `${session.sessionDate}T${session.startTime}`
-                    );
-                    const canRelease = (
-                      session.status === "SCHEDULED"
-                      || (isBooking && (
-                        session.status === "CONFIRMED"
-                        || session.status === "PENDING"
-                      ))
-                    ) && startAt > new Date();
-                    const isBusy = busySession === session.key;
+            <section className="teacher-day" key={selectedDate}>
+              <h2>
+                {dateLabel}
+                {selectedDate === today && <span className="teacher-today">Today</span>}
+              </h2>
+              <div className="teacher-session-list">
+                {sessions.map((session) => {
+                  const isLecture = session.kind === "lecture";
+                  const isPractical = session.kind === "practical";
+                  const isBooking = session.kind === "booking";
+                  const id = isLecture
+                    ? session.sessionId
+                    : isPractical
+                      ? session.practicalSessionId
+                      : session.bookingId;
+                  const hasClassroom = isLecture
+                    || (isBooking && session.classroomId != null);
+                  const startAt = new Date(
+                    `${session.sessionDate}T${session.startTime}`
+                  );
+                  const canRelease = (
+                    session.status === "SCHEDULED"
+                    || (isBooking && (
+                      session.status === "CONFIRMED"
+                      || session.status === "PENDING"
+                    ))
+                  ) && startAt > new Date();
+                  const isBusy = busySession === session.key;
 
-                    return (
-                      <article className="teacher-session" key={session.key}>
-                        <div className="teacher-session-time">
-                          <strong>{session.startTime.slice(0, 5)}</strong>
-                          <span>{session.endTime.slice(0, 5)}</span>
+                  return (
+                    <article className="teacher-session" key={session.key}>
+                      <div className="teacher-session-time">
+                        <strong>{session.startTime.slice(0, 5)}</strong>
+                        <span>{session.endTime.slice(0, 5)}</span>
+                      </div>
+                      <div className="teacher-session-details">
+                        <div className="teacher-session-title">
+                          <strong>
+                            {isBooking
+                              ? "Booking"
+                              : isLecture ? "Lecture" : "Practical"}
+                          </strong>
+                          <span className={`teacher-status ${session.status?.toLowerCase()}`}>
+                            {session.status}
+                          </span>
                         </div>
-                        <div className="teacher-session-details">
-                          <div className="teacher-session-title">
-                            <strong>
-                              {isBooking
-                                ? "Booking"
-                                : isLecture ? "Lecture" : "Practical"}
-                            </strong>
-                            <span className={`teacher-status ${session.status?.toLowerCase()}`}>
-                              {session.status}
-                            </span>
-                          </div>
-                          <p>
-                            {hasClassroom
-                              ? `Classroom ${session.classroomId}`
-                              : `Practical lab ${session.labId}`}
-                          </p>
-                          <small>
-                            {isLecture
-                              ? `Schedule #${session.scheduleId}`
-                              : isPractical
-                                ? `Practical schedule #${session.practicalScheduleId}`
-                                : "Personal booking"}
-                          </small>
-                        </div>
-                        {canRelease && (
-                          <button
-                            type="button"
-                            className="teacher-release"
-                            onClick={() => handleRelease(session)}
-                            disabled={isBusy}
-                            aria-label={`Release ${isLecture ? "lecture" : "practical"} ${id}`}
-                          >
-                            {isBusy ? "Releasing…" : "Release"}
-                          </button>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
+                        <p>
+                          {hasClassroom
+                            ? `Classroom ${session.classroomId}`
+                            : `Practical lab ${session.labId}`}
+                        </p>
+                        <small>
+                          {isLecture
+                            ? `Schedule #${session.scheduleId}`
+                            : isPractical
+                              ? `Practical schedule #${session.practicalScheduleId}`
+                              : "Personal booking"}
+                        </small>
+                      </div>
+                      {canRelease && (
+                        <button
+                          type="button"
+                          className="teacher-release"
+                          onClick={() => handleRelease(session)}
+                          disabled={isBusy}
+                          aria-label={`Release ${isLecture ? "lecture" : "practical"} ${id}`}
+                        >
+                          {isBusy ? "Releasing…" : "Release"}
+                        </button>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
           </div>
         )}
       </section>

@@ -92,8 +92,42 @@
   height: 36px;
 }
 
+.teacher-week-navigation input[type="date"] {
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font: inherit;
+}
+
+.teacher-week-navigation .teacher-today-button {
+  width: auto;
+  padding: 0 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.teacher-week-navigation .teacher-today-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.teacher-week-navigation .teacher-today-button:disabled:hover {
+  background: #eff6ff;
+}
+
+.teacher-week-navigation .teacher-today-button:not(:disabled):hover {
+  background: #dbeafe;
+}
+
+.teacher-week-navigation input[type="date"]:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
 .teacher-week-navigation strong {
-  min-width: 190px;
   text-align: center;
 }
 
@@ -356,8 +390,9 @@
     grid-column: auto;
   }
 
-  .teacher-week-navigation strong {
+  .teacher-week-navigation input[type="date"] {
     min-width: 0;
+    flex: 1;
     font-size: 13px;
   }
 
