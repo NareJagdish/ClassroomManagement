@@ -51,14 +51,6 @@ function Login() {
         return;
       }
 
-      // Check account status
-      if (data.status !== "ACTIVE") {
-        setError(
-          "Your account is not active. Please contact the administrator."
-        );
-        return;
-      }
-
       // Prepare user information
       const user = {
         staffId: data.staffId,
@@ -81,6 +73,11 @@ function Login() {
 
       storage.setItem("authToken", data.token);
       storage.setItem("user", JSON.stringify(user));
+
+      if (data.status !== "ACTIVE") {
+        navigate("/inactive", { replace: true });
+        return;
+      }
 
       // Navigate after successful login
       navigate("/dashboard", { replace: true });

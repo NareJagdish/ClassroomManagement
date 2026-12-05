@@ -3,7 +3,8 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate
+  Navigate,
+  useNavigate
 } from "react-router-dom";
 
 // Page imports
@@ -24,6 +25,29 @@ function ForgotPassword() {
       <h2>Forgot Password</h2>
       <p>Please contact your system administrator.</p>
     </div>
+  );
+}
+
+function InactiveAccount() {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("authToken");
+    sessionStorage.removeItem("user");
+    navigate("/login", { replace: true });
+  };
+
+  return (
+    <main className="container py-5">
+      <h1>Account is not active</h1>
+      <p>You are signed in, but your account cannot access system operations.</p>
+      <p>Please contact an administrator to activate your account.</p>
+      <button className="btn btn-primary" onClick={handleLogout}>
+        Sign out
+      </button>
+    </main>
   );
 }
 
@@ -48,6 +72,11 @@ function App() {
         <Route
           path="/forgot-password"
           element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/inactive"
+          element={<InactiveAccount />}
         />
 
         {/* Protected routes */}

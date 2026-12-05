@@ -41,7 +41,6 @@ public class CustomUserDetailsService implements UserDetailsService {
                                 )
                         )
                 )
-                .disabled(staff.getStatus() == Staff.Status.NON_ACTIVE)
                 .build();
     }
 }

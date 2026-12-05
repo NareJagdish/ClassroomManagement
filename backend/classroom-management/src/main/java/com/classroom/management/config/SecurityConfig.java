@@ -55,41 +55,41 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
             	    .requestMatchers("/api/auth/**").permitAll()
-            	    .requestMatchers(HttpMethod.GET, "/api/departments/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/departments/**").authenticated()
             	    .requestMatchers("/api/departments/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/programs/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/programs/**").authenticated()
             	    .requestMatchers("/api/programs/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/program-years/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/program-years/**").authenticated()
             	    .requestMatchers("/api/program-years/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/academic-years/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/academic-years/**").authenticated()
             	    .requestMatchers("/api/academic-years/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/semesters/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/semesters/**").authenticated()
             	    .requestMatchers("/api/semesters/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/classrooms/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/classrooms/**").authenticated()
             	    .requestMatchers("/api/classrooms/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/practical-labs/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/practical-labs/**").authenticated()
             	    .requestMatchers("/api/practical-labs/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/courses/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/courses/**").authenticated()
             	    .requestMatchers("/api/courses/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/teaching-assignments/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/teaching-assignments/**").authenticated()
             	    .requestMatchers("/api/teaching-assignments/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/weekly-schedules/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/weekly-schedules/**").authenticated()
             	    .requestMatchers("/api/weekly-schedules/**").hasRole("ADMIN")
             	    
             	    .requestMatchers("/api/class-sessions/**").authenticated()
 //            	    .requestMatchers(HttpMethod.GET, "/api/class-sessions/**").permitAll()
 //            	    .requestMatchers("/api/class-sessions/**").hasRole("ADMIN")
             	    
-            	    .requestMatchers(HttpMethod.GET, "/api/session-releases/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/session-releases/**").authenticated()
             	    .requestMatchers("/api/session-releases/**").hasRole("ADMIN")
             	    
             	    .requestMatchers(HttpMethod.GET, "/api/audit-logs/**").hasRole("ADMIN")

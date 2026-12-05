@@ -55,12 +55,16 @@ export const deleteStaff = (staffId) => {
 
 // Get all courses
 export const getAllCourses = () => {
-  return api.get("/api/courses");
+  return api.get("/api/courses", {
+    headers: getAuthHeaders(),
+  });
 };
 
 // Get course by ID
 export const getCourseById = (courseId) => {
-  return api.get(`/api/courses/${courseId}`);
+  return api.get(`/api/courses/${courseId}`, {
+    headers: getAuthHeaders(),
+  });
 };
 
 // Add new course
@@ -89,7 +93,9 @@ export const deleteCourse = (courseId) => {
 
 // Get all classrooms
 export const getAllClassrooms = () => {
-  return api.get("/api/classrooms");
+  return api.get("/api/classrooms", {
+    headers: getAuthHeaders(),
+  });
 };
 
 // Add classroom
@@ -122,12 +128,16 @@ export const deleteClassroom = (classroomId) => {
 
 // Get all academic years
 export const getAllAcademicYears = () => {
-  return api.get("/api/academic-years");
+  return api.get("/api/academic-years", {
+    headers: getAuthHeaders(),
+  });
 };
 
 // Get academic year by ID
 export const getAcademicYearById = (academicYearId) => {
-  return api.get(`/api/academic-years/${academicYearId}`);
+  return api.get(`/api/academic-years/${academicYearId}`, {
+    headers: getAuthHeaders(),
+  });
 };
 
 // Add academic year

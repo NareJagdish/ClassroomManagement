@@ -6,26 +6,32 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Collections;
+
+import com.classroom.management.entity.Staff;
+import com.classroom.management.repository.StaffRepository;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final CustomUserDetailsService userDetailsService;
+    private final StaffRepository staffRepository;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
-            CustomUserDetailsService userDetailsService
+            StaffRepository staffRepository
     ) {
         this.jwtService = jwtService;
-        this.userDetailsService = userDetailsService;
+        this.staffRepository = staffRepository;
     }
 
     @Override
@@ -50,16 +56,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String email = jwtService.extractEmail(token);
+        Staff staff = staffRepository.findByEmail(email).orElse(null);
+
+        if (staff == null) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"status\":401,\"message\":\"Staff account not found\"}"
+            );
+            return;
+        }
+
+        if (staff.getStatus() != Staff.Status.ACTIVE) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"status\":403,\"message\":\"Inactive staff members cannot perform this operation\"}"
+            );
+            return;
+        }
 
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            UserDetails userDetails =
-                    userDetailsService.loadUserByUsername(email);
-
-            if (!userDetails.isEnabled()) {
-                filterChain.doFilter(request, response);
-                return;
-            }
+            UserDetails userDetails = User.builder()
+                    .username(staff.getEmail())
+                    .password(staff.getPasswordHash())
+                    .authorities(Collections.singletonList(
+                            new SimpleGrantedAuthority(
+                                    "ROLE_" + staff.getRole().name()
+                            )
+                    ))
+                    .build();
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
