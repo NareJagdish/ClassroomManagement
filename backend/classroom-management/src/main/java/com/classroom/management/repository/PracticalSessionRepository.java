@@ -1,7 +1,9 @@
 package com.classroom.management.repository;
 
 import com.classroom.management.entity.PracticalSession;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -30,6 +32,7 @@ public interface PracticalSessionRepository
             LocalDate sessionDate
     );
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("""
         SELECT ps
         FROM PracticalSession ps
@@ -46,6 +49,7 @@ public interface PracticalSessionRepository
             @Param("labId") Long labId
     );
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("""
         SELECT ps
         FROM PracticalSession ps

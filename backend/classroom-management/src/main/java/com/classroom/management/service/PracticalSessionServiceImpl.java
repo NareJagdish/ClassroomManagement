@@ -18,6 +18,7 @@ import com.classroom.management.entity.Staff;
 import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.BookingRepository;
 import com.classroom.management.repository.ClassSessionRepository;
+import com.classroom.management.repository.PracticalLabRepository;
 import com.classroom.management.repository.PracticalAssignmentRepository;
 import com.classroom.management.repository.PracticalScheduleRepository;
 import com.classroom.management.repository.PracticalSessionRepository;
@@ -28,6 +29,7 @@ public class PracticalSessionServiceImpl
         implements PracticalSessionService {
 
     private final PracticalSessionRepository practicalSessionRepository;
+    private final PracticalLabRepository practicalLabRepository;
     private final BookingRepository bookingRepository;
     private final PracticalScheduleRepository practicalScheduleRepository;
     private final PracticalAssignmentRepository practicalAssignmentRepository;
@@ -36,6 +38,7 @@ public class PracticalSessionServiceImpl
 
     public PracticalSessionServiceImpl(
             PracticalSessionRepository practicalSessionRepository,
+            PracticalLabRepository practicalLabRepository,
             BookingRepository bookingRepository,
             PracticalScheduleRepository practicalScheduleRepository,
             PracticalAssignmentRepository practicalAssignmentRepository,
@@ -43,6 +46,7 @@ public class PracticalSessionServiceImpl
             CurrentStaffService currentStaffService) {
 
         this.practicalSessionRepository = practicalSessionRepository;
+        this.practicalLabRepository = practicalLabRepository;
         this.bookingRepository = bookingRepository;
         this.practicalScheduleRepository = practicalScheduleRepository;
         this.practicalAssignmentRepository = practicalAssignmentRepository;
@@ -229,6 +233,10 @@ public class PracticalSessionServiceImpl
         }
 
         if (practicalSession.getStatus() == PracticalSession.Status.SCHEDULED) {
+            practicalLabRepository.findByIdForUpdate(practicalSession.getLabId())
+                    .orElseThrow(() ->
+                            new BadRequestException("Practical lab not found"));
+
             Long currentId = practicalSession.getPracticalSessionId();
 
             List<PracticalSession> sessionConflicts =

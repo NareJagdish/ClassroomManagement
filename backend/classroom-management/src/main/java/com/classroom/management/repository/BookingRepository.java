@@ -2,7 +2,9 @@
 package com.classroom.management.repository;
 
 import com.classroom.management.entity.Booking;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -22,6 +24,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByLabIdAndBookingDate(
             Long labId, LocalDate bookingDate);
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("""
         SELECT b
         FROM Booking b

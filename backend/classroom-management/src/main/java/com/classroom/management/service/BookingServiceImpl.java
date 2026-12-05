@@ -15,6 +15,8 @@ import com.classroom.management.entity.Staff;
 import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.BookingRepository;
 import com.classroom.management.repository.ClassSessionRepository;
+import com.classroom.management.repository.ClassroomRepository;
+import com.classroom.management.repository.PracticalLabRepository;
 import com.classroom.management.repository.PracticalSessionRepository;
 import com.classroom.management.repository.StaffRepository;
 
@@ -24,6 +26,8 @@ public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository bookingRepository;
     private final StaffRepository staffRepository;
+    private final ClassroomRepository classroomRepository;
+    private final PracticalLabRepository practicalLabRepository;
     private final ClassSessionRepository classSessionRepository;
     private final PracticalSessionRepository practicalSessionRepository;
     private final CurrentStaffService currentStaffService;
@@ -31,12 +35,16 @@ public class BookingServiceImpl implements BookingService {
     public BookingServiceImpl(
             BookingRepository bookingRepository,
             StaffRepository staffRepository,
+            ClassroomRepository classroomRepository,
+            PracticalLabRepository practicalLabRepository,
             ClassSessionRepository classSessionRepository,
             PracticalSessionRepository practicalSessionRepository,
             CurrentStaffService currentStaffService) {
 
         this.bookingRepository = bookingRepository;
         this.staffRepository = staffRepository;
+        this.classroomRepository = classroomRepository;
+        this.practicalLabRepository = practicalLabRepository;
         this.classSessionRepository = classSessionRepository;
         this.practicalSessionRepository = practicalSessionRepository;
         this.currentStaffService = currentStaffService;
@@ -222,6 +230,16 @@ public class BookingServiceImpl implements BookingService {
         if (booking.getCourseId() == null || booking.getProgramYearId() == null) {
             throw new BadRequestException(
                     "Course and program year are required");
+        }
+
+        if (booking.getClassroomId() != null) {
+            classroomRepository.findByIdForUpdate(booking.getClassroomId())
+                    .orElseThrow(() ->
+                            new BadRequestException("Classroom not found"));
+        } else {
+            practicalLabRepository.findByIdForUpdate(booking.getLabId())
+                    .orElseThrow(() ->
+                            new BadRequestException("Practical lab not found"));
         }
 
         List<Booking> conflicts =

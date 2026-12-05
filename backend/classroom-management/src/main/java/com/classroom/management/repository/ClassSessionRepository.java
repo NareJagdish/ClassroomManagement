@@ -1,7 +1,9 @@
 package com.classroom.management.repository;
 
 import com.classroom.management.entity.ClassSession;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,6 +28,7 @@ public interface ClassSessionRepository
             LocalDate sessionDate
     );
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("""
         SELECT cs
         FROM ClassSession cs
@@ -42,6 +45,7 @@ public interface ClassSessionRepository
             @Param("classroomId") Long classroomId
     );
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("""
         SELECT cs
         FROM ClassSession cs

@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.classroom.management.entity.Booking;
 import com.classroom.management.entity.ClassSession;
 import com.classroom.management.entity.PracticalAssignment;
 import com.classroom.management.entity.PracticalSchedule;
@@ -23,6 +24,9 @@ import com.classroom.management.entity.WeeklySchedule;
 class TimetableConflictRepositoryTest {
 
     private static final LocalDate SESSION_DATE = LocalDate.of(2399, 6, 15);
+
+    @Autowired
+    private BookingRepository bookingRepository;
 
     @Autowired
     private ClassSessionRepository classSessionRepository;
@@ -71,6 +75,14 @@ class TimetableConflictRepositoryTest {
                         .status(ClassSession.Status.SCHEDULED)
                         .build()
         );
+
+        assertEquals(1, classSessionRepository
+                .findConflictingClassSessions(
+                        SESSION_DATE,
+                        LocalTime.of(9, 30),
+                        LocalTime.of(10, 30),
+                        session.getClassroomId()
+                ).size());
 
         assertEquals(1, classSessionRepository
                 .findOverlappingScheduledSessions(
@@ -149,7 +161,7 @@ class TimetableConflictRepositoryTest {
                         .labId(95001L)
                         .build()
         );
-        practicalSessionRepository.save(
+        PracticalSession session = practicalSessionRepository.save(
                 PracticalSession.builder()
                         .practicalScheduleId(
                                 schedule.getPracticalScheduleId())
@@ -160,6 +172,14 @@ class TimetableConflictRepositoryTest {
                         .status(PracticalSession.Status.SCHEDULED)
                         .build()
         );
+
+        assertEquals(1, practicalSessionRepository
+                .findConflictingPracticalSessions(
+                        SESSION_DATE,
+                        LocalTime.of(11, 30),
+                        LocalTime.of(12, 30),
+                        session.getLabId()
+                ).size());
 
         assertEquals(1, practicalSessionRepository
                 .findOverlappingScheduledSessions(
@@ -205,5 +225,30 @@ class TimetableConflictRepositoryTest {
                         92002L,
                         null
                 ).size());
+    }
+
+    @Test
+    void bookingConflictQueryDetectsOverlappingActiveBooking() {
+        bookingRepository.save(
+                Booking.builder()
+                        .staffId(101001L)
+                        .classroomId(102001L)
+                        .courseId(103001L)
+                        .programYearId(104001L)
+                        .bookingDate(SESSION_DATE)
+                        .startTime(LocalTime.of(9, 0))
+                        .endTime(LocalTime.of(10, 0))
+                        .status(Booking.Status.CONFIRMED)
+                        .build()
+        );
+
+        assertEquals(1, bookingRepository.findConflictingBookings(
+                SESSION_DATE,
+                LocalTime.of(9, 30),
+                LocalTime.of(10, 30),
+                102001L,
+                null,
+                null
+        ).size());
     }
 }

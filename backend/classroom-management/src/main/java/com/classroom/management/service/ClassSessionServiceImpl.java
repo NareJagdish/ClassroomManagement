@@ -18,6 +18,7 @@ import com.classroom.management.entity.WeeklySchedule;
 import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.BookingRepository;
 import com.classroom.management.repository.ClassSessionRepository;
+import com.classroom.management.repository.ClassroomRepository;
 import com.classroom.management.repository.PracticalSessionRepository;
 import com.classroom.management.repository.TeachingAssignmentRepository;
 import com.classroom.management.repository.WeeklyScheduleRepository;
@@ -27,6 +28,7 @@ import com.classroom.management.repository.WeeklyScheduleRepository;
 public class ClassSessionServiceImpl implements ClassSessionService {
 
     private final ClassSessionRepository classSessionRepository;
+    private final ClassroomRepository classroomRepository;
     private final WeeklyScheduleRepository weeklyScheduleRepository;
     private final TeachingAssignmentRepository teachingAssignmentRepository;
     private final BookingRepository bookingRepository;
@@ -35,6 +37,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
 
     public ClassSessionServiceImpl(
             ClassSessionRepository classSessionRepository,
+            ClassroomRepository classroomRepository,
             WeeklyScheduleRepository weeklyScheduleRepository,
             TeachingAssignmentRepository teachingAssignmentRepository,
             BookingRepository bookingRepository,
@@ -42,6 +45,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
             CurrentStaffService currentStaffService) {
 
         this.classSessionRepository = classSessionRepository;
+        this.classroomRepository = classroomRepository;
         this.weeklyScheduleRepository = weeklyScheduleRepository;
         this.teachingAssignmentRepository = teachingAssignmentRepository;
         this.bookingRepository = bookingRepository;
@@ -212,6 +216,10 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         }
 
         if (classSession.getStatus() == ClassSession.Status.SCHEDULED) {
+            classroomRepository.findByIdForUpdate(classSession.getClassroomId())
+                    .orElseThrow(() ->
+                            new BadRequestException("Classroom not found"));
+
             Long sessionId = classSession.getSessionId();
             if (!classSessionRepository.findOverlappingScheduledSessions(
                     classSession.getSessionDate(),
