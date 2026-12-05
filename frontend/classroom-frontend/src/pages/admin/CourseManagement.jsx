@@ -74,7 +74,7 @@ function CourseManagement() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to load courses."
+          "Unable to load subjects."
       );
     } finally {
       setLoading(false);
@@ -143,13 +143,13 @@ function CourseManagement() {
       setSelectedCourse(null);
       resetForm();
 
-      setActionMessage("Course updated successfully.");
+      setActionMessage("Subject updated successfully.");
 
       await fetchCourses();
     } catch (err) {
       setActionMessage(
         err.response?.data?.message ||
-          "Unable to update course."
+          "Unable to update subject."
       );
     } finally {
       setSaving(false);
@@ -190,13 +190,13 @@ function CourseManagement() {
       setShowAddForm(false);
       resetForm();
 
-      setActionMessage("New course added successfully.");
+      setActionMessage("New subject added successfully.");
 
       await fetchCourses();
     } catch (err) {
       setActionMessage(
         err.response?.data?.message ||
-          "Unable to add course. Please check the course details."
+          "Unable to add subject. Please check the subject details."
       );
     } finally {
       setSaving(false);
@@ -207,7 +207,7 @@ function CourseManagement() {
 
   const handleDelete = async (course) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete ${course.courseName}?`
+      `Are you sure you want to delete subject ${course.courseName}?`
     );
 
     if (!confirmed) return;
@@ -217,13 +217,13 @@ function CourseManagement() {
 
       await deleteCourse(course.courseId);
 
-      setActionMessage("Course deleted successfully.");
+      setActionMessage("Subject deleted successfully.");
 
       await fetchCourses();
     } catch (err) {
       setActionMessage(
         err.response?.data?.message ||
-          "Unable to delete course. It may be linked to other records."
+          "Unable to delete subject. It may be linked to other records."
       );
     }
   };
@@ -246,7 +246,7 @@ function CourseManagement() {
   const renderCourseFields = () => (
     <>
       <label className="staff-form-label">
-        Course Code
+        Subject Code
       </label>
       <input
         className="staff-form-input"
@@ -259,7 +259,7 @@ function CourseManagement() {
       />
 
       <label className="staff-form-label">
-        Course Name
+        Subject Name
       </label>
       <input
         className="staff-form-input"
@@ -272,7 +272,7 @@ function CourseManagement() {
       />
 
       <label className="staff-form-label">
-        Course Type
+        Subject Type
       </label>
       <select
         className="staff-form-input"
@@ -332,7 +332,7 @@ function CourseManagement() {
         <header className="staff-header">
           <div className="staff-header-left">
             <h2 className="staff-header-title">
-              Course Management
+              Subject Management
             </h2>
           </div>
 
@@ -363,8 +363,8 @@ function CourseManagement() {
 
           <div className="staff-page-heading">
             <div>
-              <h1>Courses</h1>
-              <p>View and manage all available courses.</p>
+              <h1>Subjects</h1>
+              <p>View and manage all available subjects.</p>
             </div>
 
             <div className="course-heading-actions">
@@ -382,7 +382,7 @@ function CourseManagement() {
                 onClick={openAddForm}
               >
                 <Plus size={16} />
-                Add Course
+                Add Subject
               </button>
             </div>
           </div>
@@ -408,14 +408,14 @@ function CourseManagement() {
             </div>
           )}
 
-          {/* TOTAL COURSES */}
+          {/* TOTAL SUBJECTS */}
 
           <div className="staff-stat-card">
             <BookOpen size={30} color="#2563eb" />
 
             <div>
               <h2>{courseList.length}</h2>
-              <p>Total Courses</p>
+              <p>Total Subjects</p>
             </div>
           </div>
 
@@ -426,28 +426,28 @@ function CourseManagement() {
 
             <input
               type="text"
-              placeholder="Search by course code, name, type or status..."
+              placeholder="Search by subject code, name, type or status..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               className="staff-search-input"
             />
           </div>
 
-          {/* COURSE TABLE */}
+          {/* SUBJECT TABLE */}
 
           <div className="staff-table-container">
             {loading ? (
               <p className="staff-center-text">
-                Loading courses...
+                Loading subjects...
               </p>
             ) : (
               <table className="staff-table">
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Course Code</th>
-                    <th>Course Name</th>
-                    <th>Course Type</th>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Subject Type</th>
                     <th>Credits</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -458,7 +458,7 @@ function CourseManagement() {
                   {filteredCourses.length === 0 ? (
                     <tr>
                       <td colSpan="7" className="staff-center-text">
-                        No courses found.
+                        No subjects found.
                       </td>
                     </tr>
                   ) : (
@@ -515,14 +515,14 @@ function CourseManagement() {
         </section>
       </main>
 
-      {/* UPDATE COURSE MODAL */}
+      {/* UPDATE SUBJECT MODAL */}
 
       {showEditForm && (
         <div className="staff-modal-overlay">
           <div className="staff-modal">
 
             <div className="staff-modal-header">
-              <h2>Update Course</h2>
+              <h2>Update Subject</h2>
 
               <button
                 className="staff-close-button"
@@ -559,14 +559,14 @@ function CourseManagement() {
         </div>
       )}
 
-      {/* ADD COURSE MODAL */}
+      {/* ADD SUBJECT MODAL */}
 
       {showAddForm && (
         <div className="staff-modal-overlay">
           <div className="staff-modal">
 
             <div className="staff-modal-header">
-              <h2>Add New Course</h2>
+              <h2>Add New Subject</h2>
 
               <button
                 className="staff-close-button"
@@ -596,7 +596,7 @@ function CourseManagement() {
                   className="staff-save-button"
                   disabled={saving}
                 >
-                  {saving ? "Saving..." : "Add Course"}
+                  {saving ? "Saving..." : "Add Subject"}
                 </button>
               </div>
             </form>

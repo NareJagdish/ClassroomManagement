@@ -34,9 +34,9 @@ import "./StaffManagement.css";
 import AdminSidebar from "../../components/AdminSidebar";
 
 const TABS = [
-  { id: "teachingAssignments", label: "Teaching assignments" },
+  { id: "teachingAssignments", label: "Lecture subject assignments" },
   { id: "weeklySchedules", label: "Lecture schedules" },
-  { id: "practicalAssignments", label: "Practical assignments" },
+  { id: "practicalAssignments", label: "Practical subject assignments" },
   { id: "practicalSchedules", label: "Practical schedules" },
 ];
 
@@ -171,7 +171,7 @@ function ScheduleManagement() {
     const program = data.programs.find(
       (item) => item.programId === programYear.programId
     );
-    return `${program?.programName || `Program #${programYear.programId}`} - ${programYear.yearName}`;
+    return `${program?.programName || `Stream #${programYear.programId}`} - ${programYear.yearName}`;
   };
 
   const semesterLabel = (semester) => {
@@ -193,7 +193,7 @@ function ScheduleManagement() {
     const id = isPractical
       ? assignment.practicalAssignmentId
       : assignment.assignmentId;
-    return `${course?.courseCode || `Assignment #${id}`} - ${programYear ? programYearLabel(programYear) : "Program year"} - ${staff?.staffName || "Teacher"} - ${semester ? semesterLabel(semester) : "Semester"}`;
+    return `${course?.courseCode || `Assignment #${id}`} - ${programYear ? programYearLabel(programYear) : "Study year"} - ${staff?.staffName || "Teacher"} - ${semester ? semesterLabel(semester) : "Semester"}`;
   };
 
   const getFields = () => {
@@ -219,7 +219,7 @@ function ScheduleManagement() {
         },
         {
           name: "programYearId",
-          label: "Program year",
+          label: "Study year",
           options: data.programYears
             .filter((item) => (
               item.status === "ACTIVE"
@@ -232,7 +232,7 @@ function ScheduleManagement() {
         },
         {
           name: "courseId",
-          label: "Course",
+          label: "Subject",
           options: data.courses
             .filter((item) => (
               (item.status === "ACTIVE" && currentCourseTypes.includes(item.courseType))
@@ -280,7 +280,7 @@ function ScheduleManagement() {
     return [
       {
         name: assignmentKey,
-        label: isPracticalSchedule ? "Practical assignment" : "Teaching assignment",
+        label: isPracticalSchedule ? "Practical subject assignment" : "Teaching subject assignment",
         options: data[assignmentDataKey].map((item) => ({
           value: item[assignmentIdKey],
           label: assignmentLabel(item, isPracticalSchedule),
@@ -587,7 +587,10 @@ function ScheduleManagement() {
           {message && <div className="staff-message" role="status">{message}</div>}
           {canGenerate && (
             <p className="text-muted">
-              Generating sessions is safe to repeat; existing dates are skipped.
+              Sessions use the date range of the semester linked to each assignment.
+              Add one row per weekday/time (for example, Monday and Tuesday 9:00-11:00,
+              then Thursday 11:00-12:00), then generate sessions for each row.
+              Repeating generation skips dates that already exist.
             </p>
           )}
 

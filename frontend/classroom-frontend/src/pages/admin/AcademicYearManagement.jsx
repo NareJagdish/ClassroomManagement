@@ -207,7 +207,7 @@ function AcademicYearManagement() {
     <>
       <div className="mb-3">
         <label className="staff-form-label">
-          Academic Year *
+          Academic Year (dates) *
         </label>
         <input
           type="text"
@@ -275,7 +275,7 @@ function AcademicYearManagement() {
         <header className="staff-header">
           <div className="staff-header-left">
             <h2 className="staff-header-title">
-              Academic Year Management
+              Academic Calendar Year Management
             </h2>
           </div>
         </header>
@@ -283,8 +283,8 @@ function AcademicYearManagement() {
         <section className="staff-content">
           <div className="staff-page-heading">
             <div>
-              <h3>Academic Years</h3>
-              <p>Manage your institution's academic years.</p>
+              <h3>Academic Years (dates)</h3>
+              <p>Set the calendar date range used by each semester.</p>
             </div>
 
             <div className="course-heading-actions">
@@ -302,7 +302,7 @@ function AcademicYearManagement() {
                 onClick={openAddForm}
               >
                 <Plus size={16} />
-                Add Academic Year
+                Add Academic Year (dates)
               </button>
             </div>
           </div>
@@ -328,7 +328,7 @@ function AcademicYearManagement() {
             <input
               type="text"
               className="staff-search-input"
-              placeholder="Search academic year or status..."
+              placeholder="Search academic year dates or status..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
             />
@@ -339,7 +339,7 @@ function AcademicYearManagement() {
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Academic Year</th>
+                  <th>Academic Year (dates)</th>
                   <th>Start Date</th>
                   <th>End Date</th>
                   <th>Status</th>
@@ -412,7 +412,7 @@ function AcademicYearManagement() {
             <div className="staff-modal-header">
               <h3>
                 {showAddForm
-                  ? "Add Academic Year"
+                  ? "Add Academic Year (dates)"
                   : "Update Academic Year"}
               </h3>
 
@@ -455,8 +455,8 @@ function AcademicYearManagement() {
                   {saving
                     ? "Saving..."
                     : showAddForm
-                    ? "Add Academic Year"
-                    : "Update Academic Year"}
+                    ? "Add Academic Year (dates)"
+                    : "Update Academic Year (dates)"}
                 </button>
               </div>
             </form>

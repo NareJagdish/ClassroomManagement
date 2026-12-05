@@ -45,7 +45,7 @@ function ProgramManagement() {
       setPrograms(programResponse.data);
       setDepartments(departmentResponse.data);
     } catch (requestError) {
-      setError(getErrorMessage(requestError, "Unable to load program data."));
+      setError(getErrorMessage(requestError, "Unable to load stream data."));
     } finally {
       setLoading(false);
     }
@@ -63,7 +63,7 @@ function ProgramManagement() {
       })
       .catch((requestError) => {
         if (active) {
-          setError(getErrorMessage(requestError, "Unable to load program data."));
+          setError(getErrorMessage(requestError, "Unable to load stream data."));
         }
       })
       .finally(() => {
@@ -114,34 +114,34 @@ function ProgramManagement() {
     try {
       if (editingProgram) {
         await updateProgram(editingProgram.programId, program);
-        setMessage("Program updated.");
+        setMessage("Stream updated.");
       } else {
         await createProgram(program);
-        setMessage("Program created.");
+        setMessage("Stream created.");
       }
       closeForm();
       await loadData();
     } catch (requestError) {
-      setError(getErrorMessage(requestError, "Unable to save program."));
+      setError(getErrorMessage(requestError, "Unable to save stream."));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (program) => {
-    if (!window.confirm(`Delete ${program.programName}?`)) {
+    if (!window.confirm(`Delete stream ${program.programName}?`)) {
       return;
     }
     setError("");
     setMessage("");
     try {
       await deleteProgram(program.programId);
-      setMessage("Program deleted.");
+      setMessage("Stream deleted.");
       await loadData();
     } catch (requestError) {
       setError(getErrorMessage(
         requestError,
-        "Unable to delete program. It may be linked to other records."
+        "Unable to delete stream. It may be linked to other records."
       ));
     }
   };
@@ -164,13 +164,13 @@ function ProgramManagement() {
 
       <main className="staff-main">
         <header className="staff-header">
-          <h2 className="staff-header-title">Program Management</h2>
+          <h2 className="staff-header-title">Stream Management</h2>
         </header>
         <section className="staff-content">
           <div className="staff-page-heading">
             <div>
-              <h3>Programs</h3>
-              <p>Manage degree programs and their owning departments.</p>
+              <h3>Streams</h3>
+              <p>Manage degree streams and their owning departments.</p>
             </div>
             <div className="course-heading-actions">
               <button
@@ -194,7 +194,7 @@ function ProgramManagement() {
                 }}
               >
                 <Plus size={16} />
-                Add program
+                Add stream
               </button>
             </div>
           </div>
@@ -209,7 +209,7 @@ function ProgramManagement() {
               <thead>
                 <tr>
                   <th>Code</th>
-                  <th>Program</th>
+                  <th>Stream</th>
                   <th>Department</th>
                   <th>Duration</th>
                   <th>Status</th>
@@ -218,9 +218,9 @@ function ProgramManagement() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan="6" className="staff-center-text">Loading programs...</td></tr>
+                  <tr><td colSpan="6" className="staff-center-text">Loading streams...</td></tr>
                 ) : programs.length === 0 ? (
-                  <tr><td colSpan="6" className="staff-center-text">No programs found.</td></tr>
+                  <tr><td colSpan="6" className="staff-center-text">No streams found.</td></tr>
                 ) : programs.map((program) => (
                   <tr key={program.programId}>
                     <td>{program.programCode}</td>
@@ -232,7 +232,7 @@ function ProgramManagement() {
                       <button
                         type="button"
                         className="staff-edit-button"
-                        title="Edit program"
+                        title="Edit stream"
                         onClick={() => openEdit(program)}
                       >
                         <Pencil size={16} />
@@ -240,7 +240,7 @@ function ProgramManagement() {
                       <button
                         type="button"
                         className="staff-delete-button"
-                        title="Delete program"
+                        title="Delete stream"
                         onClick={() => handleDelete(program)}
                       >
                         <Trash2 size={16} />
@@ -258,7 +258,7 @@ function ProgramManagement() {
         <div className="staff-modal-overlay">
           <div className="staff-modal">
             <div className="staff-modal-header">
-              <h3>{editingProgram ? "Edit program" : "Add program"}</h3>
+              <h3>{editingProgram ? "Edit stream" : "Add stream"}</h3>
               <button
                 type="button"
                 className="staff-close-button"
@@ -270,7 +270,7 @@ function ProgramManagement() {
             </div>
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
-                <label className="staff-form-label" htmlFor="programName">Program name *</label>
+                <label className="staff-form-label" htmlFor="programName">Stream name *</label>
                 <input
                   id="programName"
                   className="staff-form-input"
@@ -282,7 +282,7 @@ function ProgramManagement() {
                 />
               </div>
               <div className="mb-3">
-                <label className="staff-form-label" htmlFor="programCode">Program code *</label>
+                <label className="staff-form-label" htmlFor="programCode">Stream code *</label>
                 <input
                   id="programCode"
                   className="staff-form-input"
@@ -354,7 +354,7 @@ function ProgramManagement() {
                   className="staff-save-button"
                   disabled={saving || departments.length === 0}
                 >
-                  {saving ? "Saving..." : "Save program"}
+                  {saving ? "Saving..." : "Save stream"}
                 </button>
               </div>
             </form>

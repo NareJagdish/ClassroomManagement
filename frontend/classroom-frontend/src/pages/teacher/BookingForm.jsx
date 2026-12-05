@@ -5,6 +5,7 @@ import {
   getAllClassrooms,
   getAllCourses,
   getAllPracticalLabs,
+  getAllPrograms,
   getAllProgramYears,
 } from "../../services/dashboardService";
 
@@ -29,6 +30,7 @@ function BookingForm({ onCancel, onCreated }) {
     classrooms: [],
     labs: [],
     courses: [],
+    programs: [],
     programYears: [],
   });
   const [loadingOptions, setLoadingOptions] = useState(true);
@@ -43,14 +45,16 @@ function BookingForm({ onCancel, onCreated }) {
         getAllClassrooms(),
         getAllPracticalLabs(),
         getAllCourses(),
+        getAllPrograms(),
         getAllProgramYears(),
       ]))
-      .then(([classrooms, labs, courses, programYears]) => {
+      .then(([classrooms, labs, courses, programs, programYears]) => {
         if (active) {
           setOptions({
             classrooms: classrooms.data.filter((item) => item.status === "ACTIVE"),
             labs: labs.data.filter((item) => item.status === "ACTIVE"),
             courses: courses.data.filter((item) => item.status === "ACTIVE"),
+            programs: programs.data,
             programYears: programYears.data.filter((item) => item.status === "ACTIVE"),
           });
         }
@@ -168,13 +172,13 @@ function BookingForm({ onCancel, onCreated }) {
             </label>
 
             <label>
-              Course
+              Subject
               <select
                 required
                 value={courseId}
                 onChange={(event) => setCourseId(event.target.value)}
               >
-                <option value="">Select a course</option>
+                <option value="">Select a subject</option>
                 {options.courses.map((course) => (
                   <option key={course.courseId} value={course.courseId}>
                     {course.courseCode} — {course.courseName}
@@ -184,18 +188,23 @@ function BookingForm({ onCancel, onCreated }) {
             </label>
 
             <label>
-              Program year
+              Study year
               <select
                 required
                 value={programYearId}
                 onChange={(event) => setProgramYearId(event.target.value)}
               >
-                <option value="">Select a program year</option>
-                {options.programYears.map((year) => (
-                  <option key={year.programYearId} value={year.programYearId}>
-                    {year.yearName}
-                  </option>
-                ))}
+                <option value="">Select a study year</option>
+                {options.programYears.map((year) => {
+                  const program = options.programs.find(
+                    (item) => item.programId === year.programId
+                  );
+                  return (
+                    <option key={year.programYearId} value={year.programYearId}>
+                      {program?.programName || `Stream #${year.programId}`} - {year.yearName}
+                    </option>
+                  );
+                })}
               </select>
             </label>
 

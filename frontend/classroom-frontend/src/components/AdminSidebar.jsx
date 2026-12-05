@@ -14,13 +14,13 @@ import "./AdminSidebar.css";
 const links = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { label: "Staff Management", path: "/staff", icon: Users },
-  { label: "Courses", path: "/courses", icon: BookOpen },
-  { label: "Programs", path: "/programs", icon: School },
-  { label: "Program Years", path: "/program-years", icon: CalendarDays },
+  { label: "Subjects", path: "/courses", icon: BookOpen },
+  { label: "Streams", path: "/programs", icon: School },
+  { label: "Study Years", path: "/program-years", icon: CalendarDays },
   { label: "Semesters", path: "/semesters", icon: CalendarDays },
   { label: "Timetable", path: "/timetable", icon: CalendarDays },
   { label: "Classrooms", path: "/classrooms", icon: DoorOpen },
-  { label: "Academic Years", path: "/academic-years", icon: CalendarDays },
+  { label: "Academic Years (dates)", path: "/academic-years", icon: CalendarDays },
 ];
 
 function AdminSidebar() {

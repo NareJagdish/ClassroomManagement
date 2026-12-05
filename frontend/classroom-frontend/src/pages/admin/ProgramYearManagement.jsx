@@ -22,6 +22,12 @@ const emptyYear = {
 const getErrorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
 
+const standardYearNumbers = {
+  FY: 1,
+  SY: 2,
+  TY: 3,
+};
+
 function ProgramYearManagement() {
   const [programYears, setProgramYears] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -44,7 +50,7 @@ function ProgramYearManagement() {
       setProgramYears(yearsResponse.data);
       setPrograms(programsResponse.data);
     } catch (requestError) {
-      setError(getErrorMessage(requestError, "Unable to load program years."));
+      setError(getErrorMessage(requestError, "Unable to load study years."));
     } finally {
       setLoading(false);
     }
@@ -62,7 +68,7 @@ function ProgramYearManagement() {
       })
       .catch((requestError) => {
         if (active) {
-          setError(getErrorMessage(requestError, "Unable to load program years."));
+          setError(getErrorMessage(requestError, "Unable to load study years."));
         }
       })
       .finally(() => {
@@ -117,17 +123,17 @@ function ProgramYearManagement() {
     try {
       if (editingYear) {
         await updateProgramYear(editingYear.programYearId, data);
-        setMessage("Program year updated.");
+        setMessage("Study year updated.");
       } else {
         await createProgramYear(data);
-        setMessage("Program year created.");
+        setMessage("Study year created.");
       }
       closeForm();
       await loadData();
     } catch (requestError) {
       setError(getErrorMessage(
         requestError,
-        "Unable to save program year. Check for duplicate year numbers."
+        "Unable to save study year. Check the stream duration and year number."
       ));
     } finally {
       setSaving(false);
@@ -142,19 +148,28 @@ function ProgramYearManagement() {
     setMessage("");
     try {
       await deleteProgramYear(programYear.programYearId);
-      setMessage("Program year deleted.");
+      setMessage("Study year deleted.");
       await loadData();
     } catch (requestError) {
       setError(getErrorMessage(
         requestError,
-        "Unable to delete program year. It may be linked to other records."
+        "Unable to delete study year. It may be linked to other records."
       ));
     }
   };
 
   const updateField = (event) => {
     const { name, value } = event.target;
-    setFormData((previous) => ({ ...previous, [name]: value }));
+    setFormData((previous) => {
+      const next = { ...previous, [name]: value };
+      if (name === "yearName") {
+        const standardNumber = standardYearNumbers[value.trim().toUpperCase()];
+        if (standardNumber) {
+          next.yearNumber = String(standardNumber);
+        }
+      }
+      return next;
+    });
   };
 
   const programNames = new Map(
@@ -171,13 +186,13 @@ function ProgramYearManagement() {
 
       <main className="staff-main">
         <header className="staff-header">
-          <h2 className="staff-header-title">Program Year Management</h2>
+          <h2 className="staff-header-title">Study Year Management</h2>
         </header>
         <section className="staff-content">
           <div className="staff-page-heading">
             <div>
-              <h3>Program years</h3>
-              <p>Define year levels, such as FY, SY, and TY, for each program.</p>
+              <h3>Study years</h3>
+              <p>Define year levels, such as FY, SY, and TY, for each stream.</p>
             </div>
             <div className="course-heading-actions">
               <button
@@ -196,7 +211,7 @@ function ProgramYearManagement() {
                 disabled={!programs.length}
               >
                 <Plus size={16} />
-                Add program year
+                Add study year
               </button>
             </div>
           </div>
@@ -205,7 +220,7 @@ function ProgramYearManagement() {
           {message && <div className="staff-message" role="status">{message}</div>}
           {!programs.length && !loading && (
             <div className="staff-error">
-              Create a program before adding its year levels.
+              Create a stream before adding its study years.
             </div>
           )}
 
@@ -213,8 +228,8 @@ function ProgramYearManagement() {
             <table className="staff-table">
               <thead>
                 <tr>
-                  <th>Program</th>
-                  <th>Year name</th>
+                  <th>Stream</th>
+                  <th>Study year</th>
                   <th>Year number</th>
                   <th>Status</th>
                   <th>Actions</th>
@@ -222,12 +237,12 @@ function ProgramYearManagement() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan="5" className="staff-center-text">Loading program years...</td></tr>
+                  <tr><td colSpan="5" className="staff-center-text">Loading study years...</td></tr>
                 ) : programYears.length === 0 ? (
-                  <tr><td colSpan="5" className="staff-center-text">No program years found.</td></tr>
+                  <tr><td colSpan="5" className="staff-center-text">No study years found.</td></tr>
                 ) : programYears.map((programYear) => (
                   <tr key={programYear.programYearId}>
-                    <td>{programNames.get(programYear.programId) || `Program #${programYear.programId}`}</td>
+                    <td>{programNames.get(programYear.programId) || `Stream #${programYear.programId}`}</td>
                     <td>{programYear.yearName}</td>
                     <td>{programYear.yearNumber}</td>
                     <td>{programYear.status}</td>
@@ -235,7 +250,7 @@ function ProgramYearManagement() {
                       <button
                         type="button"
                         className="staff-edit-button"
-                        title="Edit program year"
+                        title="Edit study year"
                         onClick={() => openEdit(programYear)}
                       >
                         <Pencil size={16} />
@@ -243,7 +258,7 @@ function ProgramYearManagement() {
                       <button
                         type="button"
                         className="staff-delete-button"
-                        title="Delete program year"
+                        title="Delete study year"
                         onClick={() => handleDelete(programYear)}
                       >
                         <Trash2 size={16} />
@@ -261,7 +276,7 @@ function ProgramYearManagement() {
         <div className="staff-modal-overlay">
           <div className="staff-modal">
             <div className="staff-modal-header">
-              <h3>{editingYear ? "Edit program year" : "Add program year"}</h3>
+              <h3>{editingYear ? "Edit study year" : "Add study year"}</h3>
               <button
                 type="button"
                 className="staff-close-button"
@@ -273,7 +288,7 @@ function ProgramYearManagement() {
             </div>
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
-                <label className="staff-form-label" htmlFor="programId">Program *</label>
+                <label className="staff-form-label" htmlFor="programId">Stream *</label>
                 <select
                   id="programId"
                   className="staff-form-input"
@@ -289,7 +304,7 @@ function ProgramYearManagement() {
                     }));
                   }}
                 >
-                  <option value="">Select a program</option>
+                  <option value="">Select a stream</option>
                   {programs.filter((program) => program.status === "ACTIVE")
                     .map((program) => (
                       <option key={program.programId} value={program.programId}>
@@ -299,7 +314,7 @@ function ProgramYearManagement() {
                 </select>
               </div>
               <div className="mb-3">
-                <label className="staff-form-label" htmlFor="yearName">Year name *</label>
+                <label className="staff-form-label" htmlFor="yearName">Study year name *</label>
                 <input
                   id="yearName"
                   className="staff-form-input"
@@ -312,7 +327,7 @@ function ProgramYearManagement() {
                 />
               </div>
               <div className="mb-3">
-                <label className="staff-form-label" htmlFor="yearNumber">Year number *</label>
+                <label className="staff-form-label" htmlFor="yearNumber">Year number (set automatically for FY/SY/TY) *</label>
                 <input
                   id="yearNumber"
                   type="number"
@@ -353,7 +368,7 @@ function ProgramYearManagement() {
                   className="staff-save-button"
                   disabled={saving || !programs.length}
                 >
-                  {saving ? "Saving..." : "Save program year"}
+                  {saving ? "Saving..." : "Save study year"}
                 </button>
               </div>
             </form>

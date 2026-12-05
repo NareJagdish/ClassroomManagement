@@ -123,12 +123,12 @@ function SemesterManagement() {
       return;
     }
     if (!selectedAcademicYear) {
-      setError("Select a valid academic year.");
+      setError("Select a valid Academic Year (dates).");
       return;
     }
     if (formData.startDate < selectedAcademicYear.startDate
         || formData.endDate > selectedAcademicYear.endDate) {
-      setError("Semester dates must be within the selected academic year.");
+      setError("Semester dates must be within the selected Academic Year (dates).");
       return;
     }
 
@@ -224,7 +224,7 @@ function SemesterManagement() {
           {message && <div className="staff-message" role="status">{message}</div>}
           {!academicYears.length && !loading && (
             <div className="staff-error">
-              Create an academic year before adding semesters.
+              Create an Academic Year (dates) before adding semesters.
             </div>
           )}
 
@@ -232,7 +232,7 @@ function SemesterManagement() {
             <table className="staff-table">
               <thead>
                 <tr>
-                  <th>Academic year</th>
+                  <th>Academic Year (dates)</th>
                   <th>Semester</th>
                   <th>Start date</th>
                   <th>End date</th>
@@ -247,7 +247,7 @@ function SemesterManagement() {
                   <tr><td colSpan="6" className="staff-center-text">No semesters found.</td></tr>
                 ) : semesters.map((semester) => (
                   <tr key={semester.semesterId}>
-                    <td>{academicYearNames.get(semester.academicYearId) || `Year #${semester.academicYearId}`}</td>
+                    <td>{academicYearNames.get(semester.academicYearId) || `Academic Year #${semester.academicYearId}`}</td>
                     <td>{semester.semesterNo}</td>
                     <td>{semester.startDate}</td>
                     <td>{semester.endDate}</td>
@@ -294,7 +294,7 @@ function SemesterManagement() {
             </div>
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
-                <label className="staff-form-label" htmlFor="academicYearId">Academic year *</label>
+                <label className="staff-form-label" htmlFor="academicYearId">Academic year (dates) *</label>
                 <select
                   id="academicYearId"
                   className="staff-form-input"
@@ -303,7 +303,7 @@ function SemesterManagement() {
                   value={formData.academicYearId}
                   onChange={updateField}
                 >
-                  <option value="">Select academic year</option>
+                  <option value="">Select Academic Year (dates)</option>
                   {academicYears.filter((year) => (
                     year.status === "ACTIVE"
                     || String(year.academicYearId) === formData.academicYearId

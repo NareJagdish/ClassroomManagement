@@ -147,7 +147,7 @@ function AdminDashboard() {
               </div>
             </div>
 
-            {/* Total Courses */}
+            {/* Total Subjects */}
             <div 
               className="admin-stat-card clickable"
               onClick={() => navigate("/courses")}
@@ -157,11 +157,11 @@ function AdminDashboard() {
               </div>
 
               <div>
-                <p>Total Courses</p>
+                <p>Total Subjects</p>
                 <h2>
                   {loading ? "..." : courseCount}
                 </h2>
-                <span>Registered courses</span>
+                <span>Registered subjects</span>
               </div>
             </div>
 
@@ -207,7 +207,7 @@ function AdminDashboard() {
             <div className="admin-information-card">
               <h3>Welcome, {currentUser.staffName || "Admin"}!</h3>
               <p>
-                Use the sidebar to manage staff, courses,
+                Use the sidebar to manage staff, subjects,
                 classrooms and timetables.
               </p>
             </div>
