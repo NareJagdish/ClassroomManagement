@@ -2,6 +2,7 @@
 package com.classroom.management.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -286,6 +287,16 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         if (classSession.getStatus() == ClassSession.Status.CANCELLED) {
             throw new BadRequestException(
                     "Cancelled class session cannot be released");
+        }
+
+        if (classSession.getSessionDate() == null
+                || classSession.getStartTime() == null
+                || !LocalDateTime.of(
+                        classSession.getSessionDate(),
+                        classSession.getStartTime())
+                        .isAfter(LocalDateTime.now())) {
+            throw new BadRequestException(
+                    "Past or already started class sessions cannot be released");
         }
 
         classSession.setStatus(ClassSession.Status.RELEASED);

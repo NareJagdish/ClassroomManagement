@@ -2,6 +2,7 @@
 package com.classroom.management.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -316,6 +317,16 @@ public class PracticalSessionServiceImpl
                 == PracticalSession.Status.CANCELLED) {
             throw new BadRequestException(
                     "Cancelled practical session cannot be released");
+        }
+
+        if (practicalSession.getSessionDate() == null
+                || practicalSession.getStartTime() == null
+                || !LocalDateTime.of(
+                        practicalSession.getSessionDate(),
+                        practicalSession.getStartTime())
+                        .isAfter(LocalDateTime.now())) {
+            throw new BadRequestException(
+                    "Past or already started practical sessions cannot be released");
         }
 
         practicalSession.setStatus(
