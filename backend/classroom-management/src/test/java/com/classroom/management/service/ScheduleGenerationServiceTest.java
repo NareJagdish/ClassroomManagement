@@ -1,7 +1,9 @@
 package com.classroom.management.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -54,7 +56,7 @@ class ScheduleGenerationServiceTest {
                 .assignmentId(41L)
                 .dayOfWeek(1)
                 .startTime(LocalTime.of(9, 0))
-                .endTime(LocalTime.of(10, 0))
+                .endTime(LocalTime.of(11, 0))
                 .classroomId(51L)
                 .build();
         TeachingAssignment assignment = TeachingAssignment.builder()
@@ -62,8 +64,8 @@ class ScheduleGenerationServiceTest {
                 .semesterId(61L)
                 .build();
         Semester semester = Semester.builder()
-                .startDate(LocalDate.of(2027, 1, 4))
-                .endDate(LocalDate.of(2027, 1, 18))
+                .startDate(LocalDate.of(2027, 7, 1))
+                .endDate(LocalDate.of(2027, 12, 30))
                 .build();
 
         when(schedules.findById(31L)).thenReturn(Optional.of(schedule));
@@ -72,7 +74,7 @@ class ScheduleGenerationServiceTest {
         when(sessions.existsByScheduleIdAndSessionDate(
                 eq(31L), any(LocalDate.class)))
                 .thenAnswer(invocation ->
-                        LocalDate.of(2027, 1, 11)
+                        LocalDate.of(2027, 7, 12)
                                 .equals(invocation.getArgument(1)));
         when(classSessionService.saveClassSession(any(ClassSession.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -89,14 +91,14 @@ class ScheduleGenerationServiceTest {
 
         List<ClassSession> generated = service.generateSessions(31L);
 
-        assertEquals(
-                List.of(
-                        LocalDate.of(2027, 1, 4),
-                        LocalDate.of(2027, 1, 18)
-                ),
-                generated.stream().map(ClassSession::getSessionDate).toList()
-        );
-        verify(classSessionService, times(2))
+        List<LocalDate> generatedDates = generated.stream()
+                .map(ClassSession::getSessionDate)
+                .toList();
+        assertEquals(25, generatedDates.size());
+        assertTrue(generatedDates.contains(LocalDate.of(2027, 7, 19)));
+        assertTrue(generatedDates.contains(LocalDate.of(2027, 12, 27)));
+        assertFalse(generatedDates.contains(LocalDate.of(2027, 7, 12)));
+        verify(classSessionService, times(25))
                 .saveClassSession(any(ClassSession.class));
     }
 
