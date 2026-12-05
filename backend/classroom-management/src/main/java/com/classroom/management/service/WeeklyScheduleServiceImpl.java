@@ -187,6 +187,10 @@ public class WeeklyScheduleServiceImpl implements WeeklyScheduleService {
                     "Semester date range is invalid");
         }
 
+        classSessionRepository.cancelScheduledSessionsWithoutSchedule(
+                ClassSession.Status.SCHEDULED,
+                ClassSession.Status.CANCELLED);
+
         List<ClassSession> generatedSessions = new ArrayList<>();
         for (LocalDate date = semester.getStartDate();
                 !date.isAfter(semester.getEndDate());
@@ -214,7 +218,12 @@ public class WeeklyScheduleServiceImpl implements WeeklyScheduleService {
     }
 
     @Override
+    @Transactional
     public void deleteWeeklySchedule(Long scheduleId) {
+        classSessionRepository.cancelScheduledSessionsForSchedule(
+                scheduleId,
+                ClassSession.Status.SCHEDULED,
+                ClassSession.Status.CANCELLED);
         weeklyScheduleRepository.deleteById(scheduleId);
     }
 }

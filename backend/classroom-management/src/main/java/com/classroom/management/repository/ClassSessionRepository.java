@@ -2,8 +2,10 @@ package com.classroom.management.repository;
 
 import com.classroom.management.entity.ClassSession;
 import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,6 +28,35 @@ public interface ClassSessionRepository
     boolean existsByScheduleIdAndSessionDate(
             Long scheduleId,
             LocalDate sessionDate
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE ClassSession cs
+        SET cs.status = :cancelledStatus
+        WHERE cs.scheduleId = :scheduleId
+          AND cs.status = :scheduledStatus
+        """)
+    int cancelScheduledSessionsForSchedule(
+            @Param("scheduleId") Long scheduleId,
+            @Param("scheduledStatus") ClassSession.Status scheduledStatus,
+            @Param("cancelledStatus") ClassSession.Status cancelledStatus
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE ClassSession cs
+        SET cs.status = :cancelledStatus
+        WHERE cs.status = :scheduledStatus
+          AND NOT EXISTS (
+              SELECT ws.scheduleId
+              FROM WeeklySchedule ws
+              WHERE ws.scheduleId = cs.scheduleId
+          )
+        """)
+    int cancelScheduledSessionsWithoutSchedule(
+            @Param("scheduledStatus") ClassSession.Status scheduledStatus,
+            @Param("cancelledStatus") ClassSession.Status cancelledStatus
     );
 
     @Lock(LockModeType.PESSIMISTIC_READ)

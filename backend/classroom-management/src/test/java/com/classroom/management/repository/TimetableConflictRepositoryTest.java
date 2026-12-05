@@ -251,4 +251,29 @@ class TimetableConflictRepositoryTest {
                 null
         ).size());
     }
+
+    @Test
+    void orphanedScheduledClassSessionsCanBeCancelled() {
+        ClassSession orphanedSession = classSessionRepository.save(
+                ClassSession.builder()
+                        .scheduleId(Long.MAX_VALUE)
+                        .sessionDate(SESSION_DATE)
+                        .startTime(LocalTime.of(9, 0))
+                        .endTime(LocalTime.of(10, 0))
+                        .classroomId(85001L)
+                        .status(ClassSession.Status.SCHEDULED)
+                        .build()
+        );
+
+        assertTrue(classSessionRepository
+                .cancelScheduledSessionsWithoutSchedule(
+                        ClassSession.Status.SCHEDULED,
+                        ClassSession.Status.CANCELLED) >= 1);
+        assertEquals(
+                ClassSession.Status.CANCELLED,
+                classSessionRepository.findById(
+                        orphanedSession.getSessionId())
+                        .orElseThrow()
+                        .getStatus());
+    }
 }

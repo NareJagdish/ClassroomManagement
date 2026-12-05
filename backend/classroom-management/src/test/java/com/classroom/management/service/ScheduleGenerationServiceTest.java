@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import com.classroom.management.entity.ClassSession;
 import com.classroom.management.entity.PracticalAssignment;
@@ -98,8 +100,36 @@ class ScheduleGenerationServiceTest {
         assertTrue(generatedDates.contains(LocalDate.of(2027, 7, 19)));
         assertTrue(generatedDates.contains(LocalDate.of(2027, 12, 27)));
         assertFalse(generatedDates.contains(LocalDate.of(2027, 7, 12)));
+        verify(sessions).cancelScheduledSessionsWithoutSchedule(
+                ClassSession.Status.SCHEDULED,
+                ClassSession.Status.CANCELLED);
         verify(classSessionService, times(25))
                 .saveClassSession(any(ClassSession.class));
+    }
+
+    @Test
+    void deletingWeeklyScheduleCancelsItsDatedSessionsBeforeDeletingTemplate() {
+        ClassSessionRepository sessions = mock(ClassSessionRepository.class);
+        WeeklyScheduleRepository schedules =
+                mock(WeeklyScheduleRepository.class);
+        WeeklyScheduleServiceImpl service = new WeeklyScheduleServiceImpl(
+                schedules,
+                mock(TeachingAssignmentRepository.class),
+                mock(SemesterRepository.class),
+                sessions,
+                mock(ClassSessionService.class),
+                mock(PracticalScheduleRepository.class),
+                mock(ClassroomRepository.class)
+        );
+
+        service.deleteWeeklySchedule(31L);
+
+        InOrder deletionOrder = inOrder(sessions, schedules);
+        deletionOrder.verify(sessions).cancelScheduledSessionsForSchedule(
+                31L,
+                ClassSession.Status.SCHEDULED,
+                ClassSession.Status.CANCELLED);
+        deletionOrder.verify(schedules).deleteById(31L);
     }
 
     @Test

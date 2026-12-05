@@ -57,20 +57,27 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         this.auditLogService = auditLogService;
     }
 
-    private TeachingAssignment getTeachingAssignment(Long scheduleId) {
-
-        WeeklySchedule schedule = weeklyScheduleRepository.findById(scheduleId)
-                .orElseThrow(() ->
-                        new BadRequestException("Weekly schedule not found"));
-
-        return teachingAssignmentRepository.findById(schedule.getAssignmentId())
-                .orElseThrow(() ->
-                        new BadRequestException("Teaching assignment not found"));
-    }
-
     private Long getOwnerStaffId(Long scheduleId) {
 
-        return getTeachingAssignment(scheduleId).getStaffId();
+        return findOwnerStaffId(scheduleId)
+                .orElseThrow(() ->
+                        new BadRequestException("Weekly schedule not found"));
+    }
+
+    private Optional<Long> findOwnerStaffId(Long scheduleId) {
+        Optional<WeeklySchedule> schedule =
+                weeklyScheduleRepository.findById(scheduleId);
+        if (schedule.isEmpty()) {
+            return Optional.empty();
+        }
+
+        TeachingAssignment assignment =
+                teachingAssignmentRepository.findById(
+                        schedule.get().getAssignmentId())
+                        .orElseThrow(() ->
+                                new BadRequestException(
+                                        "Teaching assignment not found"));
+        return Optional.of(assignment.getStaffId());
     }
 
     private List<ClassSession> filterVisibleSessions(
@@ -87,8 +94,9 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         // Teaching staff can view only their own sessions.
         return sessions.stream()
                 .filter(session ->
-                        current.getStaffId().equals(
-                                getOwnerStaffId(session.getScheduleId())))
+                        findOwnerStaffId(session.getScheduleId())
+                                .map(current.getStaffId()::equals)
+                                .orElse(false))
                 .collect(Collectors.toList());
     }
 
