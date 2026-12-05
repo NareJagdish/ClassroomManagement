@@ -35,6 +35,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
     private final BookingRepository bookingRepository;
     private final PracticalSessionRepository practicalSessionRepository;
     private final CurrentStaffService currentStaffService;
+    private final AuditLogService auditLogService;
 
     public ClassSessionServiceImpl(
             ClassSessionRepository classSessionRepository,
@@ -43,7 +44,8 @@ public class ClassSessionServiceImpl implements ClassSessionService {
             TeachingAssignmentRepository teachingAssignmentRepository,
             BookingRepository bookingRepository,
             PracticalSessionRepository practicalSessionRepository,
-            CurrentStaffService currentStaffService) {
+            CurrentStaffService currentStaffService,
+            AuditLogService auditLogService) {
 
         this.classSessionRepository = classSessionRepository;
         this.classroomRepository = classroomRepository;
@@ -52,6 +54,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         this.bookingRepository = bookingRepository;
         this.practicalSessionRepository = practicalSessionRepository;
         this.currentStaffService = currentStaffService;
+        this.auditLogService = auditLogService;
     }
 
     private TeachingAssignment getTeachingAssignment(Long scheduleId) {
@@ -299,9 +302,20 @@ public class ClassSessionServiceImpl implements ClassSessionService {
                     "Past or already started class sessions cannot be released");
         }
 
+        Staff actor = currentStaffService.getCurrentStaff();
         classSession.setStatus(ClassSession.Status.RELEASED);
 
-        return classSessionRepository.save(classSession);
+        ClassSession releasedSession = classSessionRepository.save(classSession);
+        auditLogService.recordEvent(
+                actor.getStaffId(),
+                "CLASS_SESSION_RELEASED",
+                "ClassSession",
+                releasedSession.getSessionId(),
+                "Released class session for "
+                        + releasedSession.getSessionDate() + " "
+                        + releasedSession.getStartTime() + "-"
+                        + releasedSession.getEndTime());
+        return releasedSession;
     }
 
     @Override

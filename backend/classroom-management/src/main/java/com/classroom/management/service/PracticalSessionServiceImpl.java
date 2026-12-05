@@ -36,6 +36,7 @@ public class PracticalSessionServiceImpl
     private final PracticalAssignmentRepository practicalAssignmentRepository;
     private final ClassSessionRepository classSessionRepository;
     private final CurrentStaffService currentStaffService;
+    private final AuditLogService auditLogService;
 
     public PracticalSessionServiceImpl(
             PracticalSessionRepository practicalSessionRepository,
@@ -44,7 +45,8 @@ public class PracticalSessionServiceImpl
             PracticalScheduleRepository practicalScheduleRepository,
             PracticalAssignmentRepository practicalAssignmentRepository,
             ClassSessionRepository classSessionRepository,
-            CurrentStaffService currentStaffService) {
+            CurrentStaffService currentStaffService,
+            AuditLogService auditLogService) {
 
         this.practicalSessionRepository = practicalSessionRepository;
         this.practicalLabRepository = practicalLabRepository;
@@ -53,6 +55,7 @@ public class PracticalSessionServiceImpl
         this.practicalAssignmentRepository = practicalAssignmentRepository;
         this.classSessionRepository = classSessionRepository;
         this.currentStaffService = currentStaffService;
+        this.auditLogService = auditLogService;
     }
 
     private Long getOwnerStaffId(Long practicalScheduleId) {
@@ -329,10 +332,22 @@ public class PracticalSessionServiceImpl
                     "Past or already started practical sessions cannot be released");
         }
 
+        Staff actor = currentStaffService.getCurrentStaff();
         practicalSession.setStatus(
                 PracticalSession.Status.RELEASED);
 
-        return practicalSessionRepository.save(practicalSession);
+        PracticalSession releasedSession =
+                practicalSessionRepository.save(practicalSession);
+        auditLogService.recordEvent(
+                actor.getStaffId(),
+                "PRACTICAL_SESSION_RELEASED",
+                "PracticalSession",
+                releasedSession.getPracticalSessionId(),
+                "Released practical session for "
+                        + releasedSession.getSessionDate() + " "
+                        + releasedSession.getStartTime() + "-"
+                        + releasedSession.getEndTime());
+        return releasedSession;
     }
 
     @Override
