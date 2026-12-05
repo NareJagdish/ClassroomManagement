@@ -1,0 +1,483 @@
+
+/* ==============================
+   Main Layout
+============================== */
+
+.staff-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.staff-sidebar {
+  background: #1e293b;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.2s ease;
+}
+
+.staff-logo {
+  text-align: center;
+  padding: 25px 10px;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.staff-menu {
+  flex: 1;
+  padding: 10px;
+}
+
+.staff-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.staff-menu-item:hover {
+  background: #34495e;
+}
+
+.staff-menu-item.active {
+  background: #34495e;
+}
+
+.staff-logout {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 20px;
+  cursor: pointer;
+  border-top: 1px solid #475569;
+}
+
+.staff-logout:hover {
+  background: #34495e;
+}
+
+/* ==============================
+   Main Content and Header
+============================== */
+
+.staff-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.staff-header {
+  background: white;
+  padding: 18px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.staff-header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.staff-header-title {
+  font-size: 21px;
+  margin: 0;
+}
+
+.staff-icon-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.staff-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.staff-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.staff-role-text {
+  color: #64748b;
+  margin-top: 3px;
+}
+
+/* ==============================
+   Page Content
+============================== */
+
+.staff-content {
+  padding: 30px;
+}
+
+.staff-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.staff-page-heading h1 {
+  margin: 0 0 8px;
+}
+
+.staff-page-heading p {
+  color: #64748b;
+  margin: 0;
+}
+
+.staff-refresh-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.staff-refresh-button:hover {
+  background: #1d4ed8;
+}
+
+/* ==============================
+   Staff Statistics
+============================== */
+
+.staff-stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 220px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.staff-stat-card h2 {
+  margin: 0;
+}
+
+.staff-stat-card p {
+  margin: 5px 0 0;
+  color: #64748b;
+}
+
+/* ==============================
+   Search
+============================== */
+
+.staff-search-box {
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  max-width: 550px;
+}
+
+.staff-search-input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+}
+
+/* ==============================
+   Staff Table
+============================== */
+
+.staff-table-container {
+  background: white;
+  border-radius: 10px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.staff-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1050px;
+}
+
+.staff-table th {
+  background: #f8fafc;
+  padding: 15px 12px;
+  text-align: left;
+  font-size: 13px;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.staff-table td {
+  padding: 15px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.staff-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.staff-status-badge {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.staff-status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.staff-status-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.staff-action-cell {
+  padding: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ==============================
+   Action Buttons
+============================== */
+
+.staff-edit-button,
+.staff-status-button,
+.staff-delete-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.staff-edit-button {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.staff-edit-button:hover {
+  background: #bfdbfe;
+}
+
+.staff-status-button {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.staff-status-button:hover {
+  background: #fde68a;
+}
+
+.staff-delete-button {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.staff-delete-button:hover {
+  background: #fecaca;
+}
+
+/* ==============================
+   Messages
+============================== */
+
+.staff-message {
+  padding: 12px 15px;
+  background: #dcfce7;
+  color: #166534;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.staff-message-close {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+
+.staff-error {
+  padding: 12px;
+  background: #fee2e2;
+  color: #991b1b;
+  margin-bottom: 15px;
+  border-radius: 6px;
+}
+
+.staff-center-text {
+  padding: 25px;
+  text-align: center;
+  color: #64748b;
+}
+
+/* ==============================
+   Update Staff Modal
+============================== */
+
+.staff-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  z-index: 1000;
+}
+
+.staff-modal {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.staff-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.staff-modal-header h2 {
+  margin: 0;
+}
+
+.staff-close-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.staff-form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 6px;
+  margin-top: 12px;
+}
+
+.staff-form-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.staff-form-input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.staff-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.staff-cancel-button,
+.staff-save-button {
+  padding: 10px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.staff-cancel-button {
+  border: 1px solid #cbd5e1;
+  background: white;
+}
+
+.staff-save-button {
+  border: none;
+  background: #2563eb;
+  color: white;
+}
+
+.staff-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   Responsive Design
+============================== */
+
+@media (max-width: 768px) {
+  .staff-content {
+    padding: 15px;
+  }
+
+  .staff-header {
+    padding: 15px;
+  }
+
+  .staff-header-title {
+    font-size: 17px;
+  }
+
+  .staff-page-heading {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  .staff-user-info {
+    font-size: 11px;
+  }
+
+  .staff-stat-card {
+    width: auto;
+  }
+  /* Course Management heading buttons */
+.course-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+}

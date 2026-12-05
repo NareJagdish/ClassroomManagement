@@ -1,0 +1,157 @@
+
+import api from "./api";
+
+// Get authentication token
+const getAuthHeaders = () => {
+  const token =
+    localStorage.getItem("authToken") ||
+    sessionStorage.getItem("authToken");
+
+  if (!token) {
+    throw new Error("Authentication token not found. Please login again.");
+  }
+
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+};
+
+// ---------------- STAFF APIs ----------------
+
+// Get all staff
+export const getAllStaff = () => {
+  return api.get("/api/staff", {
+    headers: getAuthHeaders(),
+  });
+};
+
+// Update staff information
+export const updateStaff = (staffId, staffData) => {
+  return api.put(`/api/staff/${staffId}`, staffData, {
+    headers: getAuthHeaders(),
+  });
+};
+
+// Change staff status
+export const updateStaffStatus = (staffId, status) => {
+  return api.put(
+    `/api/staff/${staffId}/status`,
+    null,
+    {
+      params: { status },
+      headers: getAuthHeaders(),
+    }
+  );
+};
+
+// Delete staff
+export const deleteStaff = (staffId) => {
+  return api.delete(`/api/staff/${staffId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+// ---------------- COURSE APIs ----------------
+
+// Get all courses
+export const getAllCourses = () => {
+  return api.get("/api/courses");
+};
+
+// Get course by ID
+export const getCourseById = (courseId) => {
+  return api.get(`/api/courses/${courseId}`);
+};
+
+// Add new course
+export const createCourse = (courseData) => {
+  return api.post("/api/courses", courseData, {
+    headers: getAuthHeaders(),
+  });
+};
+
+// Update course
+export const updateCourse = (courseId, courseData) => {
+  return api.put(`/api/courses/${courseId}`, courseData, {
+    headers: getAuthHeaders(),
+  });
+};
+
+// Delete course
+export const deleteCourse = (courseId) => {
+  return api.delete(`/api/courses/${courseId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+
+// ---------------- CLASSROOM APIs ----------------
+
+// Get all classrooms
+export const getAllClassrooms = () => {
+  return api.get("/api/classrooms");
+};
+
+// Add classroom
+export const createClassroom = (classroomData) => {
+  return api.post("/api/classrooms", classroomData, {
+    headers: getAuthHeaders(),
+  });
+};
+
+// Update classroom
+export const updateClassroom = (classroomId, classroomData) => {
+  return api.put(
+    `/api/classrooms/${classroomId}`,
+    classroomData,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
+};
+
+// Delete classroom
+export const deleteClassroom = (classroomId) => {
+  return api.delete(`/api/classrooms/${classroomId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+
+ // ---------------- ACADEMIC YEAR APIs ----------------
+
+// Get all academic years
+export const getAllAcademicYears = () => {
+  return api.get("/api/academic-years");
+};
+
+// Get academic year by ID
+export const getAcademicYearById = (academicYearId) => {
+  return api.get(`/api/academic-years/${academicYearId}`);
+};
+
+// Add academic year
+export const createAcademicYear = (academicYearData) => {
+  return api.post("/api/academic-years", academicYearData, {
+    headers: getAuthHeaders(),
+  });
+};
+
+// Update academic year
+export const updateAcademicYear = (academicYearId, academicYearData) => {
+  return api.put(
+    `/api/academic-years/${academicYearId}`,
+    academicYearData,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
+};
+
+// Delete academic year
+export const deleteAcademicYear = (academicYearId) => {
+  return api.delete(`/api/academic-years/${academicYearId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+

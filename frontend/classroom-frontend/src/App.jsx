@@ -1,0 +1,83 @@
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
+
+// Page imports
+import Login from "./pages/auth/Login";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import StaffManagement from "./pages/admin/StaffManagement";
+import CourseManagement from "./pages/admin/CourseManagement";
+import ClassroomManagement from "./pages/admin/ClassroomManagement";
+import AcademicYearManagement from "./pages/admin/AcademicYearManagement";
+
+// Component imports
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Forgot Password Page
+function ForgotPassword() {
+  return (
+    <div className="container py-5">
+      <h2>Forgot Password</h2>
+      <p>Please contact your system administrator.</p>
+    </div>
+  );
+}
+
+// Main Application
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+
+        {/* Default route */}
+        <Route
+          path="/"
+          element={<Navigate to="/login" replace />}
+        />
+
+        {/* Public routes */}
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        {/* Protected routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/dashboard"
+            element={<AdminDashboard />}
+          />
+
+          <Route
+            path="/staff"
+            element={<StaffManagement />}
+          />
+        </Route>
+
+        {/* Invalid routes */}
+        <Route
+          path="*"
+          element={<Navigate to="/login" replace />}
+        />
+
+        <Route path="/courses" element={<CourseManagement />} />
+
+        <Route path="/classrooms" element={<ClassroomManagement />}/>
+
+        <Route path="/academic-years" element={<AcademicYearManagement />}/>
+
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
