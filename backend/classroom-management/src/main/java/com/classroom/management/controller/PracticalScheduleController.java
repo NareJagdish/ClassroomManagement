@@ -1,6 +1,7 @@
 package com.classroom.management.controller;
 
 import com.classroom.management.entity.PracticalSchedule;
+import com.classroom.management.entity.PracticalSession;
 import com.classroom.management.service.PracticalScheduleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -84,6 +85,15 @@ public class PracticalScheduleController {
                                 practicalSchedule
                         )
         );
+    }
+
+    @PostMapping("/{practicalScheduleId}/generate-sessions")
+    public ResponseEntity<List<PracticalSession>> generateSessions(
+            @PathVariable Long practicalScheduleId) {
+
+        return ResponseEntity.ok(
+                practicalScheduleService.generateSessions(
+                        practicalScheduleId));
     }
 
     @PutMapping("/{practicalScheduleId}")

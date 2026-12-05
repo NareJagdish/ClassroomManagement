@@ -21,6 +21,11 @@ public interface ClassSessionRepository
             LocalDate sessionDate
     );
 
+    boolean existsByScheduleIdAndSessionDate(
+            Long scheduleId,
+            LocalDate sessionDate
+    );
+
     @Query("""
         SELECT cs
         FROM ClassSession cs

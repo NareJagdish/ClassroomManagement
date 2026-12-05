@@ -25,6 +25,11 @@ public interface PracticalSessionRepository
             LocalDate sessionDate
     );
 
+    boolean existsByPracticalScheduleIdAndSessionDate(
+            Long practicalScheduleId,
+            LocalDate sessionDate
+    );
+
     @Query("""
         SELECT ps
         FROM PracticalSession ps

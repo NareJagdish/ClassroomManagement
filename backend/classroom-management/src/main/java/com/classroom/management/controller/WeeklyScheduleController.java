@@ -1,6 +1,7 @@
 package com.classroom.management.controller;
 
 import com.classroom.management.entity.WeeklySchedule;
+import com.classroom.management.entity.ClassSession;
 import com.classroom.management.service.WeeklyScheduleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,6 +45,14 @@ public class WeeklyScheduleController {
                         .saveWeeklySchedule(weeklySchedule);
 
         return ResponseEntity.ok(savedSchedule);
+    }
+
+    @PostMapping("/{scheduleId}/generate-sessions")
+    public ResponseEntity<List<ClassSession>> generateSessions(
+            @PathVariable Long scheduleId) {
+
+        return ResponseEntity.ok(
+                weeklyScheduleService.generateSessions(scheduleId));
     }
 
     @PutMapping("/{scheduleId}")
