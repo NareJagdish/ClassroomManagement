@@ -321,6 +321,10 @@ function Login() {
 
           </div>
 
+          <div className="registration-login-link">
+            New staff member? <Link to="/register">Register an account</Link>
+          </div>
+
         </div>
 
       </div>

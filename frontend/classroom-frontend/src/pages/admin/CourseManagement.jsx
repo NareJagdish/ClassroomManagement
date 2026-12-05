@@ -1,17 +1,10 @@
 
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import {
-  LayoutDashboard,
-  Users,
   BookOpen,
-  CalendarDays,
-  DoorOpen,
-  LogOut,
   Search,
   RefreshCw,
-  Menu,
   Pencil,
   Trash2,
   X,
@@ -25,18 +18,16 @@ import {
   createCourse,
 } from "../../services/dashboardService";
 
+import AdminSidebar from "../../components/AdminSidebar";
 import "./StaffManagement.css";
 
 function CourseManagement() {
-  const navigate = useNavigate();
-
   // ---------------- STATES ----------------
 
   const [courseList, setCourseList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchText, setSearchText] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const [showEditForm, setShowEditForm] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -93,18 +84,6 @@ function CourseManagement() {
   useEffect(() => {
     fetchCourses();
   }, []);
-
-  // ---------------- LOGOUT ----------------
-
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-
-    navigate("/login");
-  };
 
   // ---------------- INPUT CHANGE ----------------
 
@@ -262,36 +241,6 @@ function CourseManagement() {
     );
   });
 
-  // ---------------- SIDEBAR MENU ----------------
-
-  const menuItems = [
-    {
-      name: "Dashboard",
-      icon: <LayoutDashboard size={19} />,
-      path: "/dashboard",
-    },
-    {
-      name: "Staff Management",
-      icon: <Users size={19} />,
-      path: "/staff",
-    },
-    {
-      name: "Courses",
-      icon: <BookOpen size={19} />,
-      path: "/courses",
-    },
-    {
-      name: "Timetable",
-      icon: <CalendarDays size={19} />,
-      path: "/timetable",
-    },
-    {
-      name: "Classrooms",
-      icon: <DoorOpen size={19} />,
-      path: "/classrooms",
-    },
-  ];
-
   // ---------------- COMMON COURSE FORM ----------------
 
   const renderCourseFields = () => (
@@ -372,40 +321,7 @@ function CourseManagement() {
 
   return (
     <div className="staff-container">
-
-      {/* SIDEBAR */}
-
-      <aside
-        className="staff-sidebar"
-        style={{
-          width: sidebarOpen ? "250px" : "75px",
-        }}
-      >
-        <h2 className="staff-logo">
-          {sidebarOpen ? "CLASSROOM" : "CM"}
-        </h2>
-
-        <div className="staff-menu">
-          {menuItems.map((item) => (
-            <div
-              key={item.name}
-              onClick={() => navigate(item.path)}
-              className={`staff-menu-item ${
-                item.path === "/courses" ? "active" : ""
-              }`}
-              title={item.name}
-            >
-              {item.icon}
-              {sidebarOpen && <span>{item.name}</span>}
-            </div>
-          ))}
-        </div>
-
-        <div className="staff-logout" onClick={handleLogout}>
-          <LogOut size={19} />
-          {sidebarOpen && <span>Logout</span>}
-        </div>
-      </aside>
+      <AdminSidebar />
 
       {/* MAIN SECTION */}
 
@@ -415,13 +331,6 @@ function CourseManagement() {
 
         <header className="staff-header">
           <div className="staff-header-left">
-            <button
-              className="staff-icon-button"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-            >
-              <Menu size={22} />
-            </button>
-
             <h2 className="staff-header-title">
               Course Management
             </h2>

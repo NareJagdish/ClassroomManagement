@@ -9,6 +9,7 @@ import {
 
 // Page imports
 import Login from "./pages/auth/Login";
+import Registration from "./pages/auth/Registration";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import StaffManagement from "./pages/admin/StaffManagement";
 import CourseManagement from "./pages/admin/CourseManagement";
@@ -82,6 +83,11 @@ function App() {
         <Route
           path="/login"
           element={<Login />}
+        />
+
+        <Route
+          path="/register"
+          element={<Registration />}
         />
 
         <Route

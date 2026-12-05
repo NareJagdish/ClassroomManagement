@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 
 import {
   createSemester,
@@ -11,6 +10,7 @@ import {
 } from "../../services/dashboardService";
 
 import "./StaffManagement.css";
+import AdminSidebar from "../../components/AdminSidebar";
 
 const emptySemester = {
   academicYearId: "",
@@ -24,7 +24,6 @@ const getErrorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
 
 function SemesterManagement() {
-  const navigate = useNavigate();
   const [semesters, setSemesters] = useState([]);
   const [academicYears, setAcademicYears] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -178,14 +177,6 @@ function SemesterManagement() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-    navigate("/login", { replace: true });
-  };
-
   const academicYearNames = new Map(
     academicYears.map((year) => [
       year.academicYearId,
@@ -195,22 +186,7 @@ function SemesterManagement() {
 
   return (
     <div className="staff-container">
-      <aside className="staff-sidebar">
-        <div className="staff-logo"><span>Classroom</span></div>
-        <nav className="staff-menu">
-          <button className="staff-menu-item" onClick={() => navigate("/dashboard")}>
-            <ArrowLeft size={18} />
-            Admin dashboard
-          </button>
-          <button className="staff-menu-item" onClick={() => navigate("/program-years")}>
-            Program years
-          </button>
-          <button className="staff-menu-item active" type="button">
-            Semesters
-          </button>
-        </nav>
-        <button className="staff-logout" onClick={handleLogout}>Sign out</button>
-      </aside>
+      <AdminSidebar />
 
       <main className="staff-main">
         <header className="staff-header">

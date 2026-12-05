@@ -3,14 +3,9 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
-  LayoutDashboard,
   Users,
   BookOpen,
-  School,
-  CalendarDays,
   DoorOpen,
-  LogOut,
-  Menu,
   RefreshCw,
 } from "lucide-react";
 
@@ -20,12 +15,12 @@ import {
   getAllClassrooms,
 } from "../../services/dashboardService";
 
+import AdminSidebar from "../../components/AdminSidebar";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
   const navigate = useNavigate();
 
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [staffCount, setStaffCount] = useState(0);
   const [courseCount, setCourseCount] = useState(0);
   const [classroomCount, setClassroomCount] = useState(0);
@@ -70,96 +65,9 @@ function AdminDashboard() {
     fetchDashboardData();
   }, []);
 
-  // Logout
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-
-    navigate("/login");
-  };
-
-  // Sidebar menu
-  const menuItems = [
-    {
-      name: "Dashboard",
-      icon: <LayoutDashboard size={19} />,
-      path: "/dashboard",
-    },
-    {
-      name: "Staff Management",
-      icon: <Users size={19} />,
-      path: "/staff",
-    },
-    {
-      name: "Courses",
-      icon: <BookOpen size={19} />,
-      path: "/courses",
-    },
-    {
-      name: "Programs",
-      icon: <School size={19} />,
-      path: "/programs",
-    },
-    {
-      name: "Program Years",
-      icon: <CalendarDays size={19} />,
-      path: "/program-years",
-    },
-    {
-      name: "Semesters",
-      icon: <CalendarDays size={19} />,
-      path: "/semesters",
-    },
-    {
-      name: "Timetable",
-      icon: <CalendarDays size={19} />,
-      path: "/timetable",
-    },
-    {
-      name: "Classrooms",
-      icon: <DoorOpen size={19} />,
-      path: "/classrooms",
-    },
-  ];
-
   return (
     <div className="admin-dashboard-container">
-
-      {/* Sidebar */}
-      <aside
-        className="admin-sidebar"
-        style={{
-          width: sidebarOpen ? "250px" : "75px",
-        }}
-      >
-        <h2 className="admin-logo">
-          {sidebarOpen ? "CLASSROOM" : "CM"}
-        </h2>
-
-        <div className="admin-menu">
-          {menuItems.map((item) => (
-            <div
-              key={item.name}
-              onClick={() => navigate(item.path)}
-              className={`admin-menu-item ${
-                item.path === "/dashboard" ? "active" : ""
-              }`}
-              title={item.name}
-            >
-              {item.icon}
-              {sidebarOpen && <span>{item.name}</span>}
-            </div>
-          ))}
-        </div>
-
-        <div className="admin-logout" onClick={handleLogout}>
-          <LogOut size={19} />
-          {sidebarOpen && <span>Logout</span>}
-        </div>
-      </aside>
+      <AdminSidebar />
 
       {/* Main Section */}
       <main className="admin-dashboard-main">
@@ -167,14 +75,6 @@ function AdminDashboard() {
         {/* Header */}
         <header className="admin-header">
           <div className="admin-header-left">
-
-            <button
-              className="admin-icon-button"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-            >
-              <Menu size={22} />
-            </button>
-
             <h2 className="admin-header-title">
               Admin Dashboard
             </h2>

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 
 import {
   createProgram,
@@ -11,6 +10,7 @@ import {
 } from "../../services/dashboardService";
 
 import "./StaffManagement.css";
+import AdminSidebar from "../../components/AdminSidebar";
 
 const emptyProgram = {
   departmentId: "",
@@ -24,7 +24,6 @@ const getErrorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
 
 function ProgramManagement() {
-  const navigate = useNavigate();
   const [programs, setPrograms] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -147,14 +146,6 @@ function ProgramManagement() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-    navigate("/login", { replace: true });
-  };
-
   const updateField = (event) => {
     const { name, value } = event.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
@@ -169,25 +160,7 @@ function ProgramManagement() {
 
   return (
     <div className="staff-container">
-      <aside className="staff-sidebar">
-        <div className="staff-logo"><span>Classroom</span></div>
-        <nav className="staff-menu">
-          <button className="staff-menu-item" onClick={() => navigate("/dashboard")}>
-            <ArrowLeft size={18} />
-            Admin dashboard
-          </button>
-          <button className="staff-menu-item active" type="button">
-            Programs
-          </button>
-          <button
-            className="staff-menu-item"
-            onClick={() => navigate("/program-years")}
-          >
-            Program years
-          </button>
-        </nav>
-        <button className="staff-logout" onClick={handleLogout}>Sign out</button>
-      </aside>
+      <AdminSidebar />
 
       <main className="staff-main">
         <header className="staff-header">

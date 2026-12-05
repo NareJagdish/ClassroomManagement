@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 
 import {
   createProgramYear,
@@ -11,6 +10,7 @@ import {
 } from "../../services/dashboardService";
 
 import "./StaffManagement.css";
+import AdminSidebar from "../../components/AdminSidebar";
 
 const emptyYear = {
   programId: "",
@@ -23,7 +23,6 @@ const getErrorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
 
 function ProgramYearManagement() {
-  const navigate = useNavigate();
   const [programYears, setProgramYears] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -158,14 +157,6 @@ function ProgramYearManagement() {
     setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-    navigate("/login", { replace: true });
-  };
-
   const programNames = new Map(
     programs.map((program) => [program.programId, program.programName])
   );
@@ -176,28 +167,7 @@ function ProgramYearManagement() {
 
   return (
     <div className="staff-container">
-      <aside className="staff-sidebar">
-        <div className="staff-logo"><span>Classroom</span></div>
-        <nav className="staff-menu">
-          <button className="staff-menu-item" onClick={() => navigate("/dashboard")}>
-            <ArrowLeft size={18} />
-            Admin dashboard
-          </button>
-          <button className="staff-menu-item" onClick={() => navigate("/programs")}>
-            Programs
-          </button>
-          <button className="staff-menu-item active" type="button">
-            Program years
-          </button>
-          <button
-            className="staff-menu-item"
-            onClick={() => navigate("/semesters")}
-          >
-            Semesters
-          </button>
-        </nav>
-        <button className="staff-logout" onClick={handleLogout}>Sign out</button>
-      </aside>
+      <AdminSidebar />
 
       <main className="staff-main">
         <header className="staff-header">

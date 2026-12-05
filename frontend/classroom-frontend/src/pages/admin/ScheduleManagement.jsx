@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 
 import {
   createPracticalAssignment,
@@ -32,6 +31,7 @@ import {
 } from "../../services/dashboardService";
 
 import "./StaffManagement.css";
+import AdminSidebar from "../../components/AdminSidebar";
 
 const TABS = [
   { id: "teachingAssignments", label: "Teaching assignments" },
@@ -85,7 +85,6 @@ const getErrorMessage = (error, fallback) =>
 const formatTime = (time) => time?.slice(0, 5) || "";
 
 function ScheduleManagement() {
-  const navigate = useNavigate();
   const [data, setData] = useState(EMPTY_DATA);
   const [tab, setTab] = useState("teachingAssignments");
   const [loading, setLoading] = useState(true);
@@ -525,33 +524,13 @@ function ScheduleManagement() {
     ];
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-    navigate("/login", { replace: true });
-  };
-
   const fields = getFields();
   const columns = getColumns();
   const canGenerate = tab === "weeklySchedules" || tab === "practicalSchedules";
 
   return (
     <div className="staff-container">
-      <aside className="staff-sidebar">
-        <div className="staff-logo"><span>Classroom</span></div>
-        <nav className="staff-menu">
-          <button className="staff-menu-item" onClick={() => navigate("/dashboard")}>
-            <ArrowLeft size={18} />
-            Admin dashboard
-          </button>
-          <button className="staff-menu-item active" type="button">
-            Timetable
-          </button>
-        </nav>
-        <button className="staff-logout" onClick={handleLogout}>Sign out</button>
-      </aside>
+      <AdminSidebar />
 
       <main className="staff-main">
         <header className="staff-header">

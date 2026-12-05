@@ -1,18 +1,11 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Users,
-  BookOpen,
-  School,
-  CalendarDays,
   Search,
   RefreshCw,
   Plus,
   Pencil,
   Trash2,
-  LogOut,
   X,
 } from "lucide-react";
 
@@ -24,10 +17,9 @@ import {
 } from "../../services/dashboardService";
 
 import "./StaffManagement.css";
+import AdminSidebar from "../../components/AdminSidebar";
 
 function AcademicYearManagement() {
-  const navigate = useNavigate();
-
   const [academicYears, setAcademicYears] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
@@ -68,13 +60,6 @@ function AcademicYearManagement() {
     fetchAcademicYears();
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-    navigate("/login");
-  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -284,75 +269,7 @@ function AcademicYearManagement() {
 
   return (
     <div className="staff-container">
-      <aside className="staff-sidebar">
-        <div className="staff-logo">
-          <School size={25} />
-          <span>Classroom</span>
-        </div>
-
-        <nav className="staff-menu">
-          <div
-            className="staff-menu-item"
-            onClick={() => navigate("/dashboard")}
-          >
-            <LayoutDashboard size={18} />
-            Dashboard
-          </div>
-
-          <div
-            className="staff-menu-item"
-            onClick={() => navigate("/staff")}
-          >
-            <Users size={18} />
-            Staff Management
-          </div>
-
-          <div
-            className="staff-menu-item"
-            onClick={() => navigate("/courses")}
-          >
-            <BookOpen size={18} />
-            Courses
-          </div>
-
-          <div
-            className="staff-menu-item"
-            onClick={() => navigate("/classrooms")}
-          >
-            <School size={18} />
-            Classrooms
-          </div>
-
-          <div className="staff-menu-item">
-            <BookOpen size={18} />
-            Academic Management
-            </div>
-
-            <div
-            className="staff-menu-item active"
-            onClick={() => navigate("/academic-years")}
-            >
-            <CalendarDays size={18} />
-            Academic Years
-            </div>
-
-            <div
-            className="staff-menu-item"
-            onClick={() => navigate("/courses")}
-            >
-            <BookOpen size={18} />
-            Courses
-            </div>
-        </nav>
-
-        <button
-          className="staff-logout"
-          onClick={handleLogout}
-        >
-          <LogOut size={18} />
-          Logout
-        </button>
-      </aside>
+      <AdminSidebar />
 
       <main className="staff-main">
         <header className="staff-header">
