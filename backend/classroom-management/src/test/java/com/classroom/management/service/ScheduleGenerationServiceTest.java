@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,7 +27,9 @@ import com.classroom.management.entity.TeachingAssignment;
 import com.classroom.management.entity.WeeklySchedule;
 import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.ClassSessionRepository;
+import com.classroom.management.repository.ClassroomRepository;
 import com.classroom.management.repository.PracticalAssignmentRepository;
+import com.classroom.management.repository.PracticalLabRepository;
 import com.classroom.management.repository.PracticalScheduleRepository;
 import com.classroom.management.repository.PracticalSessionRepository;
 import com.classroom.management.repository.SemesterRepository;
@@ -78,7 +82,9 @@ class ScheduleGenerationServiceTest {
                 assignments,
                 semesters,
                 sessions,
-                classSessionService
+                classSessionService,
+                mock(PracticalScheduleRepository.class),
+                mock(ClassroomRepository.class)
         );
 
         List<ClassSession> generated = service.generateSessions(31L);
@@ -139,7 +145,9 @@ class ScheduleGenerationServiceTest {
                         assignments,
                         semesters,
                         sessions,
-                        practicalSessionService
+                        practicalSessionService,
+                        mock(WeeklyScheduleRepository.class),
+                        mock(PracticalLabRepository.class)
                 );
 
         List<PracticalSession> generated = service.generateSessions(32L);
@@ -176,10 +184,66 @@ class ScheduleGenerationServiceTest {
                 mock(TeachingAssignmentRepository.class),
                 mock(SemesterRepository.class),
                 mock(ClassSessionRepository.class),
-                mock(ClassSessionService.class)
+                mock(ClassSessionService.class),
+                mock(PracticalScheduleRepository.class),
+                mock(ClassroomRepository.class)
         );
 
         assertThrows(BadRequestException.class,
                 () -> service.generateSessions(33L));
+    }
+
+    @Test
+    void weeklyTemplateRejectsOverlappingTeacherOrRoomSchedule() {
+        WeeklyScheduleRepository schedules =
+                mock(WeeklyScheduleRepository.class);
+        TeachingAssignmentRepository assignments =
+                mock(TeachingAssignmentRepository.class);
+        SemesterRepository semesters = mock(SemesterRepository.class);
+        PracticalScheduleRepository practicalSchedules =
+                mock(PracticalScheduleRepository.class);
+        ClassroomRepository classrooms = mock(ClassroomRepository.class);
+
+        TeachingAssignment assignment = TeachingAssignment.builder()
+                .assignmentId(44L)
+                .staffId(71L)
+                .programYearId(81L)
+                .semesterId(61L)
+                .build();
+        WeeklySchedule schedule = WeeklySchedule.builder()
+                .assignmentId(44L)
+                .dayOfWeek(1)
+                .startTime(LocalTime.of(9, 0))
+                .endTime(LocalTime.of(10, 0))
+                .classroomId(51L)
+                .build();
+
+        when(assignments.findById(44L)).thenReturn(Optional.of(assignment));
+        when(semesters.existsById(61L)).thenReturn(true);
+        when(classrooms.existsById(51L)).thenReturn(true);
+        when(schedules.findConflictingSchedules(
+                eq(1),
+                eq(LocalTime.of(9, 0)),
+                eq(LocalTime.of(10, 0)),
+                eq(51L),
+                eq(71L),
+                eq(81L),
+                eq(61L),
+                isNull()
+        )).thenReturn(List.of(WeeklySchedule.builder().build()));
+
+        WeeklyScheduleServiceImpl service = new WeeklyScheduleServiceImpl(
+                schedules,
+                assignments,
+                semesters,
+                mock(ClassSessionRepository.class),
+                mock(ClassSessionService.class),
+                practicalSchedules,
+                classrooms
+        );
+
+        assertThrows(BadRequestException.class,
+                () -> service.saveWeeklySchedule(schedule));
+        verify(schedules, never()).save(schedule);
     }
 }

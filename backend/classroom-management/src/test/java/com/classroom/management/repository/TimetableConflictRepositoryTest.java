@@ -115,6 +115,18 @@ class TimetableConflictRepositoryTest {
                         assignment.getProgramYearId(),
                         session.getSessionId()
                 ).isEmpty());
+
+        assertEquals(1, weeklyScheduleRepository
+                .findConflictingSchedules(
+                        2,
+                        LocalTime.of(9, 30),
+                        LocalTime.of(10, 30),
+                        null,
+                        assignment.getStaffId(),
+                        82002L,
+                        assignment.getSemesterId(),
+                        null
+                ).size());
     }
 
     @Test
@@ -157,6 +169,18 @@ class TimetableConflictRepositoryTest {
                         null,
                         91001L,
                         92002L,
+                        null
+                ).size());
+
+        assertEquals(1, practicalScheduleRepository
+                .findConflictingSchedules(
+                        2,
+                        LocalTime.of(11, 30),
+                        LocalTime.of(12, 30),
+                        null,
+                        assignment.getStaffId(),
+                        92002L,
+                        assignment.getSemesterId(),
                         null
                 ).size());
 

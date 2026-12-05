@@ -6,16 +6,18 @@ import com.classroom.management.entity.PracticalSession;
 import com.classroom.management.entity.Semester;
 import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.PracticalAssignmentRepository;
+import com.classroom.management.repository.PracticalLabRepository;
 import com.classroom.management.repository.PracticalScheduleRepository;
 import com.classroom.management.repository.PracticalSessionRepository;
 import com.classroom.management.repository.SemesterRepository;
+import com.classroom.management.repository.WeeklyScheduleRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.ArrayList;
 
 @Service
 public class PracticalScheduleServiceImpl
@@ -28,13 +30,17 @@ public class PracticalScheduleServiceImpl
     private final SemesterRepository semesterRepository;
     private final PracticalSessionRepository practicalSessionRepository;
     private final PracticalSessionService practicalSessionService;
+    private final WeeklyScheduleRepository weeklyScheduleRepository;
+    private final PracticalLabRepository practicalLabRepository;
 
     public PracticalScheduleServiceImpl(
             PracticalScheduleRepository practicalScheduleRepository,
             PracticalAssignmentRepository practicalAssignmentRepository,
             SemesterRepository semesterRepository,
             PracticalSessionRepository practicalSessionRepository,
-            PracticalSessionService practicalSessionService) {
+            PracticalSessionService practicalSessionService,
+            WeeklyScheduleRepository weeklyScheduleRepository,
+            PracticalLabRepository practicalLabRepository) {
 
         this.practicalScheduleRepository =
                 practicalScheduleRepository;
@@ -43,6 +49,8 @@ public class PracticalScheduleServiceImpl
         this.semesterRepository = semesterRepository;
         this.practicalSessionRepository = practicalSessionRepository;
         this.practicalSessionService = practicalSessionService;
+        this.weeklyScheduleRepository = weeklyScheduleRepository;
+        this.practicalLabRepository = practicalLabRepository;
     }
 
     @Override
@@ -82,8 +90,74 @@ public class PracticalScheduleServiceImpl
     }
 
     @Override
+    @Transactional
     public PracticalSchedule savePracticalSchedule(
             PracticalSchedule practicalSchedule) {
+
+        if (practicalSchedule == null
+                || practicalSchedule.getPracticalAssignmentId() == null) {
+            throw new BadRequestException(
+                    "Practical assignment is required for a practical schedule");
+        }
+
+        if (practicalSchedule.getDayOfWeek() == null
+                || practicalSchedule.getDayOfWeek() < 1
+                || practicalSchedule.getDayOfWeek() > 7) {
+            throw new BadRequestException(
+                    "Practical schedule day must be between 1 and 7");
+        }
+
+        if (practicalSchedule.getStartTime() == null
+                || practicalSchedule.getEndTime() == null
+                || !practicalSchedule.getEndTime()
+                        .isAfter(practicalSchedule.getStartTime())
+                || practicalSchedule.getLabId() == null) {
+            throw new BadRequestException(
+                    "Practical schedule requires a valid time range and lab");
+        }
+
+        PracticalAssignment assignment =
+                practicalAssignmentRepository
+                        .findById(practicalSchedule.getPracticalAssignmentId())
+                        .orElseThrow(() ->
+                                new BadRequestException(
+                                        "Practical assignment not found"));
+        if (!semesterRepository.existsById(assignment.getSemesterId())) {
+            throw new BadRequestException("Semester not found");
+        }
+        if (!practicalLabRepository.existsById(practicalSchedule.getLabId())) {
+            throw new BadRequestException("Practical lab not found");
+        }
+
+        Long excludeScheduleId =
+                practicalSchedule.getPracticalScheduleId();
+        if (!practicalScheduleRepository.findConflictingSchedules(
+                practicalSchedule.getDayOfWeek(),
+                practicalSchedule.getStartTime(),
+                practicalSchedule.getEndTime(),
+                practicalSchedule.getLabId(),
+                assignment.getStaffId(),
+                assignment.getProgramYearId(),
+                assignment.getSemesterId(),
+                excludeScheduleId
+        ).isEmpty()) {
+            throw new BadRequestException(
+                    "The teacher, program year or practical lab already has a practical schedule at this time");
+        }
+
+        if (!weeklyScheduleRepository.findConflictingSchedules(
+                practicalSchedule.getDayOfWeek(),
+                practicalSchedule.getStartTime(),
+                practicalSchedule.getEndTime(),
+                null,
+                assignment.getStaffId(),
+                assignment.getProgramYearId(),
+                assignment.getSemesterId(),
+                null
+        ).isEmpty()) {
+            throw new BadRequestException(
+                    "The teacher or program year already has a weekly schedule at this time");
+        }
 
         return practicalScheduleRepository.save(
                 practicalSchedule
