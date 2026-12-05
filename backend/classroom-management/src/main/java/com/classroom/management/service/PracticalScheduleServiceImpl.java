@@ -206,6 +206,10 @@ public class PracticalScheduleServiceImpl
                     "Semester date range is invalid");
         }
 
+        practicalSessionRepository.cancelScheduledSessionsWithoutSchedule(
+                PracticalSession.Status.SCHEDULED,
+                PracticalSession.Status.CANCELLED);
+
         List<PracticalSession> generatedSessions = new ArrayList<>();
         for (LocalDate date = semester.getStartDate();
                 !date.isAfter(semester.getEndDate());
@@ -234,9 +238,14 @@ public class PracticalScheduleServiceImpl
     }
 
     @Override
+    @Transactional
     public void deletePracticalSchedule(
             Long practicalScheduleId) {
 
+        practicalSessionRepository.cancelScheduledSessionsForSchedule(
+                practicalScheduleId,
+                PracticalSession.Status.SCHEDULED,
+                PracticalSession.Status.CANCELLED);
         practicalScheduleRepository.deleteById(
                 practicalScheduleId
         );

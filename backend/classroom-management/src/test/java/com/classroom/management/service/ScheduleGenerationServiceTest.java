@@ -193,8 +193,39 @@ class ScheduleGenerationServiceTest {
                         .map(PracticalSession::getSessionDate)
                         .toList()
         );
+        verify(sessions).cancelScheduledSessionsWithoutSchedule(
+                PracticalSession.Status.SCHEDULED,
+                PracticalSession.Status.CANCELLED);
         verify(practicalSessionService, times(2))
                 .savePracticalSession(any(PracticalSession.class));
+    }
+
+    @Test
+    void deletingPracticalScheduleCancelsItsDatedSessionsBeforeDeletingTemplate() {
+        PracticalSessionRepository sessions =
+                mock(PracticalSessionRepository.class);
+        PracticalScheduleRepository schedules =
+                mock(PracticalScheduleRepository.class);
+        PracticalScheduleServiceImpl service =
+                new PracticalScheduleServiceImpl(
+                        schedules,
+                        mock(PracticalAssignmentRepository.class),
+                        mock(SemesterRepository.class),
+                        sessions,
+                        mock(PracticalSessionService.class),
+                        mock(WeeklyScheduleRepository.class),
+                        mock(PracticalLabRepository.class)
+                );
+
+        service.deletePracticalSchedule(32L);
+
+        InOrder deletionOrder = inOrder(sessions, schedules);
+        deletionOrder.verify(sessions)
+                .cancelScheduledSessionsForSchedule(
+                        32L,
+                        PracticalSession.Status.SCHEDULED,
+                        PracticalSession.Status.CANCELLED);
+        deletionOrder.verify(schedules).deleteById(32L);
     }
 
     @Test

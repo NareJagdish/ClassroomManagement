@@ -60,19 +60,26 @@ public class PracticalSessionServiceImpl
 
     private Long getOwnerStaffId(Long practicalScheduleId) {
 
-        PracticalSchedule schedule = practicalScheduleRepository
-                .findById(practicalScheduleId)
+        return findOwnerStaffId(practicalScheduleId)
                 .orElseThrow(() ->
                         new BadRequestException("Practical schedule not found"));
+    }
+
+    private Optional<Long> findOwnerStaffId(Long practicalScheduleId) {
+        Optional<PracticalSchedule> schedule =
+                practicalScheduleRepository.findById(practicalScheduleId);
+        if (schedule.isEmpty()) {
+            return Optional.empty();
+        }
 
         PracticalAssignment assignment =
                 practicalAssignmentRepository
-                        .findById(schedule.getPracticalAssignmentId())
+                        .findById(schedule.get().getPracticalAssignmentId())
                         .orElseThrow(() ->
                                 new BadRequestException(
                                         "Practical assignment not found"));
 
-        return assignment.getStaffId();
+        return Optional.of(assignment.getStaffId());
     }
 
     private List<PracticalSession> filterVisibleSessions(
@@ -87,9 +94,9 @@ public class PracticalSessionServiceImpl
 
         return sessions.stream()
                 .filter(session ->
-                        current.getStaffId().equals(
-                                getOwnerStaffId(
-                                        session.getPracticalScheduleId())))
+                        findOwnerStaffId(session.getPracticalScheduleId())
+                                .map(current.getStaffId()::equals)
+                                .orElse(false))
                 .collect(Collectors.toList());
     }
 

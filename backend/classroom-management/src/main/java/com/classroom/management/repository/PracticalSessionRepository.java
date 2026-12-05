@@ -2,8 +2,10 @@ package com.classroom.management.repository;
 
 import com.classroom.management.entity.PracticalSession;
 import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -30,6 +32,35 @@ public interface PracticalSessionRepository
     boolean existsByPracticalScheduleIdAndSessionDate(
             Long practicalScheduleId,
             LocalDate sessionDate
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE PracticalSession ps
+        SET ps.status = :cancelledStatus
+        WHERE ps.practicalScheduleId = :practicalScheduleId
+          AND ps.status = :scheduledStatus
+        """)
+    int cancelScheduledSessionsForSchedule(
+            @Param("practicalScheduleId") Long practicalScheduleId,
+            @Param("scheduledStatus") PracticalSession.Status scheduledStatus,
+            @Param("cancelledStatus") PracticalSession.Status cancelledStatus
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE PracticalSession ps
+        SET ps.status = :cancelledStatus
+        WHERE ps.status = :scheduledStatus
+          AND NOT EXISTS (
+              SELECT psch.practicalScheduleId
+              FROM PracticalSchedule psch
+              WHERE psch.practicalScheduleId = ps.practicalScheduleId
+          )
+        """)
+    int cancelScheduledSessionsWithoutSchedule(
+            @Param("scheduledStatus") PracticalSession.Status scheduledStatus,
+            @Param("cancelledStatus") PracticalSession.Status cancelledStatus
     );
 
     @Lock(LockModeType.PESSIMISTIC_READ)

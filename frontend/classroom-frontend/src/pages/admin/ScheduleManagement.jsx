@@ -417,17 +417,26 @@ function ScheduleManagement() {
 
       let generationError = "";
       let successMessage = "Timetable record saved.";
-      if (tab === "weeklySchedules") {
+      const isLectureSchedule = tab === "weeklySchedules";
+      const isPracticalSchedule = tab === "practicalSchedules";
+      if (isLectureSchedule || isPracticalSchedule) {
+        const scheduleId = isLectureSchedule
+          ? savedItem.scheduleId
+          : savedItem.practicalScheduleId;
+        const generateSessions = isLectureSchedule
+          ? generateClassSessions
+          : generatePracticalSessions;
+        const sessionType = isLectureSchedule ? "lecture" : "practical";
         try {
-          const response = await generateClassSessions(savedItem.scheduleId);
+          const response = await generateSessions(scheduleId);
           const count = response.data?.length || 0;
           successMessage = count
-            ? `Lecture schedule saved; generated ${count} dated session${count === 1 ? "" : "s"}.`
-            : "Lecture schedule saved; no new sessions were needed.";
+            ? `${sessionType} schedule saved; generated ${count} dated session${count === 1 ? "" : "s"}.`
+            : `${sessionType} schedule saved; no new sessions were needed.`;
         } catch (requestError) {
           generationError = getErrorMessage(
             requestError,
-            "Unable to generate dated lecture sessions."
+            `Unable to generate dated ${sessionType} sessions.`
           );
         }
       }
@@ -435,7 +444,8 @@ function ScheduleManagement() {
       closeForm();
       await loadData();
       if (generationError) {
-        setError(`Lecture schedule saved, but session generation failed: ${generationError}`);
+        const sessionType = isLectureSchedule ? "lecture" : "practical";
+        setError(`${sessionType} schedule saved, but session generation failed: ${generationError}`);
       } else {
         setMessage(successMessage);
       }
@@ -614,7 +624,7 @@ function ScheduleManagement() {
               Sessions use the date range of the semester linked to each assignment.
               {tab === "weeklySchedules"
                 ? " Saving a lecture row generates its dated sessions; use Generate sessions to fill missing dates after changing semester dates."
-                : " Add one row per weekday/time, then use Generate sessions to create the dated practical sessions."}
+                : " Saving a practical row generates its dated sessions; use Generate sessions to fill missing dates after changing semester dates."}
               {" "}For example, add Monday and Tuesday 9:00-11:00, then Thursday 11:00-12:00.
               Repeating generation skips dates that already exist.
             </p>
