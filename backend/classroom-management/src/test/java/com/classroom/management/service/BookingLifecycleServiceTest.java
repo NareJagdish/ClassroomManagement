@@ -2,6 +2,8 @@ package com.classroom.management.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import com.classroom.management.entity.Booking;
 import com.classroom.management.entity.Classroom;
 import com.classroom.management.entity.Staff;
+import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.BookingRepository;
 import com.classroom.management.repository.ClassSessionRepository;
 import com.classroom.management.repository.ClassroomRepository;
@@ -97,6 +100,44 @@ class BookingLifecycleServiceTest {
                 eq("Booking"),
                 eq(5L),
                 anyString());
+    }
+
+    @Test
+    void bookingConflictIdentifiesSeparateActiveBooking() {
+        BookingRepository bookings = mock(BookingRepository.class);
+        ClassroomRepository classrooms = mock(ClassroomRepository.class);
+        CurrentStaffService currentStaff = mock(CurrentStaffService.class);
+        Booking conflictingBooking = activeBooking(77L);
+
+        when(currentStaff.requireActiveTeachingOrAdmin())
+                .thenReturn(activeTeacher());
+        when(classrooms.findByIdForUpdate(2L))
+                .thenReturn(Optional.of(Classroom.builder()
+                        .classroomId(2L)
+                        .build()));
+        when(bookings.findConflictingBookings(
+                any(LocalDate.class),
+                any(LocalTime.class),
+                any(LocalTime.class),
+                eq(2L),
+                isNull(),
+                isNull()))
+                .thenReturn(List.of(conflictingBooking));
+
+        BookingServiceImpl service = service(
+                bookings,
+                classrooms,
+                currentStaff,
+                mock(AuditLogService.class));
+
+        BadRequestException error = assertThrows(
+                BadRequestException.class,
+                () -> service.saveBooking(activeBooking(null))
+        );
+
+        assertTrue(error.getMessage().contains("Booking #77 (CONFIRMED)"));
+        assertTrue(error.getMessage().contains(
+                "Releasing a lecture does not release a separate booking."));
     }
 
     @Test

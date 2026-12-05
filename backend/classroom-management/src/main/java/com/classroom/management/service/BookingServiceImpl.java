@@ -256,8 +256,15 @@ public class BookingServiceImpl implements BookingService {
                 );
 
         if (!conflicts.isEmpty()) {
+            Booking conflict = conflicts.get(0);
             throw new BadRequestException(
-                    "The selected classroom or practical lab is already booked for this time");
+                    "Booking #" + conflict.getBookingId()
+                            + " (" + conflict.getStatus() + ") already reserves "
+                            + "the selected resource on "
+                            + conflict.getBookingDate() + " from "
+                            + conflict.getStartTime() + " to "
+                            + conflict.getEndTime()
+                            + ". Releasing a lecture does not release a separate booking.");
         }
 
         if (booking.getClassroomId() != null
