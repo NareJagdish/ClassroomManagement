@@ -189,6 +189,12 @@ function ProgramYearManagement() {
           <button className="staff-menu-item active" type="button">
             Program years
           </button>
+          <button
+            className="staff-menu-item"
+            onClick={() => navigate("/semesters")}
+          >
+            Semesters
+          </button>
         </nav>
         <button className="staff-logout" onClick={handleLogout}>Sign out</button>
       </aside>

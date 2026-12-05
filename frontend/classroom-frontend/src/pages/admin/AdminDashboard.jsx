@@ -109,6 +109,11 @@ function AdminDashboard() {
       path: "/program-years",
     },
     {
+      name: "Semesters",
+      icon: <CalendarDays size={19} />,
+      path: "/semesters",
+    },
+    {
       name: "Timetable",
       icon: <CalendarDays size={19} />,
       path: "/timetable",

@@ -16,6 +16,7 @@ import ClassroomManagement from "./pages/admin/ClassroomManagement";
 import AcademicYearManagement from "./pages/admin/AcademicYearManagement";
 import ProgramManagement from "./pages/admin/ProgramManagement";
 import ProgramYearManagement from "./pages/admin/ProgramYearManagement";
+import SemesterManagement from "./pages/admin/SemesterManagement";
 import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import AvailabilityDashboard from "./pages/nonTeaching/AvailabilityDashboard";
 
@@ -131,6 +132,11 @@ function App() {
           <Route
             path="/program-years"
             element={<ProgramYearManagement />}
+          />
+
+          <Route
+            path="/semesters"
+            element={<SemesterManagement />}
           />
         </Route>
 

@@ -215,6 +215,30 @@ export const deleteProgramYear = (programYearId) => {
   });
 };
 
+export const getAllSemesters = () => {
+  return api.get("/api/semesters", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const createSemester = (semester) => {
+  return api.post("/api/semesters", semester, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const updateSemester = (semesterId, semester) => {
+  return api.put(`/api/semesters/${semesterId}`, semester, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const deleteSemester = (semesterId) => {
+  return api.delete(`/api/semesters/${semesterId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
 // Add classroom
 export const createClassroom = (classroomData) => {
   return api.post("/api/classrooms", classroomData, {
