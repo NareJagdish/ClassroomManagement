@@ -69,7 +69,6 @@ INDEX VERSION 1.134+G:\Jagdish\ClassroomManagement\.metadata\.plugins\org.eclips
 3099548069.index
 926506075.index
 4217806351.index
-1171931644.index
 1421640188.index
 3087993402.index
 751566889.index
