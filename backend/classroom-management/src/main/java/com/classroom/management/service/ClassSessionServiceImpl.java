@@ -10,12 +10,15 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.classroom.management.entity.Booking;
 import com.classroom.management.entity.ClassSession;
 import com.classroom.management.entity.Staff;
 import com.classroom.management.entity.TeachingAssignment;
 import com.classroom.management.entity.WeeklySchedule;
 import com.classroom.management.exception.BadRequestException;
+import com.classroom.management.repository.BookingRepository;
 import com.classroom.management.repository.ClassSessionRepository;
+import com.classroom.management.repository.PracticalSessionRepository;
 import com.classroom.management.repository.TeachingAssignmentRepository;
 import com.classroom.management.repository.WeeklyScheduleRepository;
 
@@ -26,33 +29,40 @@ public class ClassSessionServiceImpl implements ClassSessionService {
     private final ClassSessionRepository classSessionRepository;
     private final WeeklyScheduleRepository weeklyScheduleRepository;
     private final TeachingAssignmentRepository teachingAssignmentRepository;
+    private final BookingRepository bookingRepository;
+    private final PracticalSessionRepository practicalSessionRepository;
     private final CurrentStaffService currentStaffService;
 
     public ClassSessionServiceImpl(
             ClassSessionRepository classSessionRepository,
             WeeklyScheduleRepository weeklyScheduleRepository,
             TeachingAssignmentRepository teachingAssignmentRepository,
+            BookingRepository bookingRepository,
+            PracticalSessionRepository practicalSessionRepository,
             CurrentStaffService currentStaffService) {
 
         this.classSessionRepository = classSessionRepository;
         this.weeklyScheduleRepository = weeklyScheduleRepository;
         this.teachingAssignmentRepository = teachingAssignmentRepository;
+        this.bookingRepository = bookingRepository;
+        this.practicalSessionRepository = practicalSessionRepository;
         this.currentStaffService = currentStaffService;
     }
 
-    private Long getOwnerStaffId(Long scheduleId) {
+    private TeachingAssignment getTeachingAssignment(Long scheduleId) {
 
         WeeklySchedule schedule = weeklyScheduleRepository.findById(scheduleId)
                 .orElseThrow(() ->
                         new BadRequestException("Weekly schedule not found"));
 
-        TeachingAssignment assignment =
-                teachingAssignmentRepository.findById(schedule.getAssignmentId())
-                        .orElseThrow(() ->
-                                new BadRequestException(
-                                        "Teaching assignment not found"));
+        return teachingAssignmentRepository.findById(schedule.getAssignmentId())
+                .orElseThrow(() ->
+                        new BadRequestException("Teaching assignment not found"));
+    }
 
-        return assignment.getStaffId();
+    private Long getOwnerStaffId(Long scheduleId) {
+
+        return getTeachingAssignment(scheduleId).getStaffId();
     }
 
     private List<ClassSession> filterVisibleSessions(
@@ -163,7 +173,12 @@ public class ClassSessionServiceImpl implements ClassSessionService {
                     "Classroom does not match the selected weekly schedule");
         }
 
-        Long ownerStaffId = getOwnerStaffId(classSession.getScheduleId());
+        TeachingAssignment assignment =
+                teachingAssignmentRepository.findById(schedule.getAssignmentId())
+                        .orElseThrow(() ->
+                                new BadRequestException(
+                                        "Teaching assignment not found"));
+        Long ownerStaffId = assignment.getStaffId();
 
         if (current.getRole() != Staff.Role.ADMIN
                 && !current.getStaffId().equals(ownerStaffId)) {
@@ -194,6 +209,47 @@ public class ClassSessionServiceImpl implements ClassSessionService {
 
             // Status changes must use the dedicated release operation.
             classSession.setStatus(existing.getStatus());
+        }
+
+        if (classSession.getStatus() == ClassSession.Status.SCHEDULED) {
+            Long sessionId = classSession.getSessionId();
+            if (!classSessionRepository.findOverlappingScheduledSessions(
+                    classSession.getSessionDate(),
+                    classSession.getStartTime(),
+                    classSession.getEndTime(),
+                    classSession.getClassroomId(),
+                    assignment.getStaffId(),
+                    assignment.getProgramYearId(),
+                    sessionId
+            ).isEmpty()) {
+                throw new BadRequestException(
+                        "The teacher, program year or classroom already has a scheduled class at this time");
+            }
+
+            if (!practicalSessionRepository.findOverlappingScheduledSessions(
+                    classSession.getSessionDate(),
+                    classSession.getStartTime(),
+                    classSession.getEndTime(),
+                    null,
+                    assignment.getStaffId(),
+                    assignment.getProgramYearId(),
+                    null
+            ).isEmpty()) {
+                throw new BadRequestException(
+                        "The teacher or program year already has a practical at this time");
+            }
+
+            if (!bookingRepository.findConflictingBookings(
+                    classSession.getSessionDate(),
+                    classSession.getStartTime(),
+                    classSession.getEndTime(),
+                    classSession.getClassroomId(),
+                    null,
+                    null
+            ).isEmpty()) {
+                throw new BadRequestException(
+                        "The selected classroom is already booked for this time");
+            }
         }
 
         return classSessionRepository.save(classSession);

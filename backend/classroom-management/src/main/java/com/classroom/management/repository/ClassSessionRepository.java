@@ -36,4 +36,36 @@ public interface ClassSessionRepository
             @Param("endTime") LocalTime endTime,
             @Param("classroomId") Long classroomId
     );
+
+    @Query("""
+        SELECT cs
+        FROM ClassSession cs
+        WHERE cs.sessionDate = :sessionDate
+          AND cs.startTime < :endTime
+          AND cs.endTime > :startTime
+          AND cs.status = 'SCHEDULED'
+          AND (:excludeSessionId IS NULL OR cs.sessionId <> :excludeSessionId)
+          AND (
+                (:classroomId IS NOT NULL AND cs.classroomId = :classroomId)
+                OR EXISTS (
+                    SELECT ta
+                    FROM WeeklySchedule ws, TeachingAssignment ta
+                    WHERE ws.scheduleId = cs.scheduleId
+                      AND ta.assignmentId = ws.assignmentId
+                      AND (
+                            ta.staffId = :staffId
+                            OR ta.programYearId = :programYearId
+                          )
+                )
+              )
+        """)
+    List<ClassSession> findOverlappingScheduledSessions(
+            @Param("sessionDate") LocalDate sessionDate,
+            @Param("startTime") LocalTime startTime,
+            @Param("endTime") LocalTime endTime,
+            @Param("classroomId") Long classroomId,
+            @Param("staffId") Long staffId,
+            @Param("programYearId") Long programYearId,
+            @Param("excludeSessionId") Long excludeSessionId
+    );
 }

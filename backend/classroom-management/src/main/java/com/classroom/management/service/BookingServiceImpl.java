@@ -15,6 +15,7 @@ import com.classroom.management.entity.Staff;
 import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.BookingRepository;
 import com.classroom.management.repository.ClassSessionRepository;
+import com.classroom.management.repository.PracticalSessionRepository;
 import com.classroom.management.repository.StaffRepository;
 
 @Service
@@ -24,17 +25,20 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final StaffRepository staffRepository;
     private final ClassSessionRepository classSessionRepository;
+    private final PracticalSessionRepository practicalSessionRepository;
     private final CurrentStaffService currentStaffService;
 
     public BookingServiceImpl(
             BookingRepository bookingRepository,
             StaffRepository staffRepository,
             ClassSessionRepository classSessionRepository,
+            PracticalSessionRepository practicalSessionRepository,
             CurrentStaffService currentStaffService) {
 
         this.bookingRepository = bookingRepository;
         this.staffRepository = staffRepository;
         this.classSessionRepository = classSessionRepository;
+        this.practicalSessionRepository = practicalSessionRepository;
         this.currentStaffService = currentStaffService;
     }
 
@@ -245,6 +249,18 @@ public class BookingServiceImpl implements BookingService {
 
             throw new BadRequestException(
                     "The selected classroom is already occupied by a scheduled class for this time");
+        }
+
+        if (booking.getLabId() != null
+                && !practicalSessionRepository.findConflictingPracticalSessions(
+                        booking.getBookingDate(),
+                        booking.getStartTime(),
+                        booking.getEndTime(),
+                        booking.getLabId()
+                ).isEmpty()) {
+
+            throw new BadRequestException(
+                    "The selected practical lab is already occupied by a scheduled practical for this time");
         }
 
         return bookingRepository.save(booking);

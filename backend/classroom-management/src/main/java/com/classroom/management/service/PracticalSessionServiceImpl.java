@@ -17,6 +17,7 @@ import com.classroom.management.entity.PracticalSession;
 import com.classroom.management.entity.Staff;
 import com.classroom.management.exception.BadRequestException;
 import com.classroom.management.repository.BookingRepository;
+import com.classroom.management.repository.ClassSessionRepository;
 import com.classroom.management.repository.PracticalAssignmentRepository;
 import com.classroom.management.repository.PracticalScheduleRepository;
 import com.classroom.management.repository.PracticalSessionRepository;
@@ -30,6 +31,7 @@ public class PracticalSessionServiceImpl
     private final BookingRepository bookingRepository;
     private final PracticalScheduleRepository practicalScheduleRepository;
     private final PracticalAssignmentRepository practicalAssignmentRepository;
+    private final ClassSessionRepository classSessionRepository;
     private final CurrentStaffService currentStaffService;
 
     public PracticalSessionServiceImpl(
@@ -37,12 +39,14 @@ public class PracticalSessionServiceImpl
             BookingRepository bookingRepository,
             PracticalScheduleRepository practicalScheduleRepository,
             PracticalAssignmentRepository practicalAssignmentRepository,
+            ClassSessionRepository classSessionRepository,
             CurrentStaffService currentStaffService) {
 
         this.practicalSessionRepository = practicalSessionRepository;
         this.bookingRepository = bookingRepository;
         this.practicalScheduleRepository = practicalScheduleRepository;
         this.practicalAssignmentRepository = practicalAssignmentRepository;
+        this.classSessionRepository = classSessionRepository;
         this.currentStaffService = currentStaffService;
     }
 
@@ -182,8 +186,13 @@ public class PracticalSessionServiceImpl
                     "Lab does not match the selected practical schedule");
         }
 
-        Long ownerStaffId =
-                getOwnerStaffId(practicalSession.getPracticalScheduleId());
+        PracticalAssignment assignment =
+                practicalAssignmentRepository.findById(
+                        schedule.getPracticalAssignmentId())
+                        .orElseThrow(() ->
+                                new BadRequestException(
+                                        "Practical assignment not found"));
+        Long ownerStaffId = assignment.getStaffId();
 
         if (current.getRole() != Staff.Role.ADMIN
                 && !current.getStaffId().equals(ownerStaffId)) {
@@ -219,39 +228,52 @@ public class PracticalSessionServiceImpl
             practicalSession.setStatus(existing.getStatus());
         }
 
-        List<PracticalSession> sessionConflicts =
-                practicalSessionRepository.findConflictingPracticalSessions(
-                        practicalSession.getSessionDate(),
-                        practicalSession.getStartTime(),
-                        practicalSession.getEndTime(),
-                        practicalSession.getLabId()
-                );
+        if (practicalSession.getStatus() == PracticalSession.Status.SCHEDULED) {
+            Long currentId = practicalSession.getPracticalSessionId();
 
-        Long currentId = practicalSession.getPracticalSessionId();
+            List<PracticalSession> sessionConflicts =
+                    practicalSessionRepository.findOverlappingScheduledSessions(
+                            practicalSession.getSessionDate(),
+                            practicalSession.getStartTime(),
+                            practicalSession.getEndTime(),
+                            practicalSession.getLabId(),
+                            assignment.getStaffId(),
+                            assignment.getProgramYearId(),
+                            currentId
+                    );
 
-        boolean hasSessionConflict = sessionConflicts.stream()
-                .anyMatch(session ->
-                        !session.getPracticalSessionId().equals(currentId));
+            if (!sessionConflicts.isEmpty()) {
+                throw new BadRequestException(
+                        "The teacher, program year or practical lab already has a scheduled practical at this time");
+            }
 
-        if (hasSessionConflict) {
-            throw new BadRequestException(
-                    "The selected practical lab is already occupied "
-                    + "by a scheduled practical session for this time");
-        }
+            if (!classSessionRepository.findOverlappingScheduledSessions(
+                    practicalSession.getSessionDate(),
+                    practicalSession.getStartTime(),
+                    practicalSession.getEndTime(),
+                    null,
+                    assignment.getStaffId(),
+                    assignment.getProgramYearId(),
+                    null
+            ).isEmpty()) {
+                throw new BadRequestException(
+                        "The teacher or program year already has a lecture at this time");
+            }
 
-        List<Booking> bookingConflicts =
-                bookingRepository.findConflictingBookings(
-                        practicalSession.getSessionDate(),
-                        practicalSession.getStartTime(),
-                        practicalSession.getEndTime(),
-                        null,
-                        practicalSession.getLabId(),
-                        null
-                );
+            List<Booking> bookingConflicts =
+                    bookingRepository.findConflictingBookings(
+                            practicalSession.getSessionDate(),
+                            practicalSession.getStartTime(),
+                            practicalSession.getEndTime(),
+                            null,
+                            practicalSession.getLabId(),
+                            null
+                    );
 
-        if (!bookingConflicts.isEmpty()) {
-            throw new BadRequestException(
-                    "The selected practical lab is already booked for this time");
+            if (!bookingConflicts.isEmpty()) {
+                throw new BadRequestException(
+                        "The selected practical lab is already booked for this time");
+            }
         }
 
         return practicalSessionRepository.save(practicalSession);
