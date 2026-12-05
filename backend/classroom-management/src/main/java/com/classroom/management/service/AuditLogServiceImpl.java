@@ -54,6 +54,22 @@ public class AuditLogServiceImpl implements AuditLogService {
     }
 
     @Override
+    public AuditLog recordEvent(
+            Long staffId,
+            String action,
+            String entityType,
+            Long entityId,
+            String description) {
+        return saveAuditLog(AuditLog.builder()
+                .staffId(staffId)
+                .action(action)
+                .entityType(entityType)
+                .entityId(entityId)
+                .description(description)
+                .build());
+    }
+
+    @Override
     public void deleteAuditLog(Long auditId) {
         auditLogRepository.deleteById(auditId);
     }

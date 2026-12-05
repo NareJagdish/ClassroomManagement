@@ -28,5 +28,7 @@ public interface BookingService {
 
     Booking saveBooking(Booking booking);
 
-    void deleteBooking(Long bookingId);
+    Booking releaseBooking(Long bookingId);
+
+    void cancelBooking(Long bookingId);
 }

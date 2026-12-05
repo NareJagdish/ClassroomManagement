@@ -83,6 +83,12 @@ public class BookingController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PutMapping("/{bookingId}/release")
+    public ResponseEntity<Booking> releaseBooking(
+            @PathVariable Long bookingId) {
+        return ResponseEntity.ok(bookingService.releaseBooking(bookingId));
+    }
+
     @DeleteMapping("/{bookingId}")
     public ResponseEntity<Void> deleteBooking(
             @PathVariable Long bookingId) {
@@ -91,7 +97,7 @@ public class BookingController {
             return ResponseEntity.notFound().build();
         }
 
-        bookingService.deleteBooking(bookingId);
+        bookingService.cancelBooking(bookingId);
 
         return ResponseEntity.noContent().build();
     }

@@ -23,5 +23,12 @@ public interface AuditLogService {
 
     AuditLog saveAuditLog(AuditLog auditLog);
 
+    AuditLog recordEvent(
+            Long staffId,
+            String action,
+            String entityType,
+            Long entityId,
+            String description);
+
     void deleteAuditLog(Long auditId);
 }

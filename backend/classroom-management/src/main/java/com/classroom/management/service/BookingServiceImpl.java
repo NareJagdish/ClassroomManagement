@@ -31,6 +31,7 @@ public class BookingServiceImpl implements BookingService {
     private final ClassSessionRepository classSessionRepository;
     private final PracticalSessionRepository practicalSessionRepository;
     private final CurrentStaffService currentStaffService;
+    private final AuditLogService auditLogService;
 
     public BookingServiceImpl(
             BookingRepository bookingRepository,
@@ -39,7 +40,8 @@ public class BookingServiceImpl implements BookingService {
             PracticalLabRepository practicalLabRepository,
             ClassSessionRepository classSessionRepository,
             PracticalSessionRepository practicalSessionRepository,
-            CurrentStaffService currentStaffService) {
+            CurrentStaffService currentStaffService,
+            AuditLogService auditLogService) {
 
         this.bookingRepository = bookingRepository;
         this.staffRepository = staffRepository;
@@ -48,6 +50,7 @@ public class BookingServiceImpl implements BookingService {
         this.classSessionRepository = classSessionRepository;
         this.practicalSessionRepository = practicalSessionRepository;
         this.currentStaffService = currentStaffService;
+        this.auditLogService = auditLogService;
     }
 
     @Override
@@ -281,11 +284,51 @@ public class BookingServiceImpl implements BookingService {
                     "The selected practical lab is already occupied by a scheduled practical for this time");
         }
 
-        return bookingRepository.save(booking);
+        Booking savedBooking = bookingRepository.save(booking);
+        String resource = savedBooking.getClassroomId() != null
+                ? "classroom " + savedBooking.getClassroomId()
+                : "practical lab " + savedBooking.getLabId();
+        auditLogService.recordEvent(
+                current.getStaffId(),
+                creating ? "BOOKING_CREATED" : "BOOKING_UPDATED",
+                "Booking",
+                savedBooking.getBookingId(),
+                "Booked " + resource + " for "
+                        + savedBooking.getBookingDate() + " "
+                        + savedBooking.getStartTime() + "-"
+                        + savedBooking.getEndTime());
+        return savedBooking;
     }
 
     @Override
-    public void deleteBooking(Long bookingId) {
+    public Booking releaseBooking(Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new BadRequestException("Booking not found"));
+
+        currentStaffService.requireOwnerOrAdmin(booking.getStaffId());
+        if (booking.getStatus() != Booking.Status.PENDING
+                && booking.getStatus() != Booking.Status.CONFIRMED) {
+            throw new BadRequestException(
+                    "Only active bookings can be released");
+        }
+
+        Staff actor = currentStaffService.getCurrentStaff();
+        booking.setStatus(Booking.Status.RELEASED);
+        Booking releasedBooking = bookingRepository.save(booking);
+        auditLogService.recordEvent(
+                actor.getStaffId(),
+                "BOOKING_RELEASED",
+                "Booking",
+                releasedBooking.getBookingId(),
+                "Released booking for " + releasedBooking.getBookingDate()
+                        + " " + releasedBooking.getStartTime() + "-"
+                        + releasedBooking.getEndTime());
+        return releasedBooking;
+    }
+
+    @Override
+    public void cancelBooking(Long bookingId) {
 
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() ->
@@ -293,6 +336,22 @@ public class BookingServiceImpl implements BookingService {
 
         currentStaffService.requireOwnerOrAdmin(booking.getStaffId());
 
-        bookingRepository.delete(booking);
+        if (booking.getStatus() != Booking.Status.PENDING
+                && booking.getStatus() != Booking.Status.CONFIRMED) {
+            throw new BadRequestException(
+                    "Only active bookings can be cancelled");
+        }
+
+        Staff actor = currentStaffService.getCurrentStaff();
+        booking.setStatus(Booking.Status.CANCELLED);
+        Booking cancelledBooking = bookingRepository.save(booking);
+        auditLogService.recordEvent(
+                actor.getStaffId(),
+                "BOOKING_CANCELLED",
+                "Booking",
+                cancelledBooking.getBookingId(),
+                "Cancelled booking for " + cancelledBooking.getBookingDate()
+                        + " " + cancelledBooking.getStartTime() + "-"
+                        + cancelledBooking.getEndTime());
     }
 }
