@@ -239,6 +239,116 @@ export const deleteSemester = (semesterId) => {
   });
 };
 
+export const getAllTeachingAssignments = () => {
+  return api.get("/api/teaching-assignments", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const createTeachingAssignment = (assignment) => {
+  return api.post("/api/teaching-assignments", assignment, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const updateTeachingAssignment = (assignmentId, assignment) => {
+  return api.put(`/api/teaching-assignments/${assignmentId}`, assignment, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const deleteTeachingAssignment = (assignmentId) => {
+  return api.delete(`/api/teaching-assignments/${assignmentId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getAllPracticalAssignments = () => {
+  return api.get("/api/practical-assignments", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const createPracticalAssignment = (assignment) => {
+  return api.post("/api/practical-assignments", assignment, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const updatePracticalAssignment = (assignmentId, assignment) => {
+  return api.put(`/api/practical-assignments/${assignmentId}`, assignment, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const deletePracticalAssignment = (assignmentId) => {
+  return api.delete(`/api/practical-assignments/${assignmentId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getAllWeeklySchedules = () => {
+  return api.get("/api/weekly-schedules", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const createWeeklySchedule = (schedule) => {
+  return api.post("/api/weekly-schedules", schedule, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const updateWeeklySchedule = (scheduleId, schedule) => {
+  return api.put(`/api/weekly-schedules/${scheduleId}`, schedule, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const deleteWeeklySchedule = (scheduleId) => {
+  return api.delete(`/api/weekly-schedules/${scheduleId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const generateClassSessions = (scheduleId) => {
+  return api.post(`/api/weekly-schedules/${scheduleId}/generate-sessions`, null, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getAllPracticalSchedules = () => {
+  return api.get("/api/practical-schedules", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const createPracticalSchedule = (schedule) => {
+  return api.post("/api/practical-schedules", schedule, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const updatePracticalSchedule = (scheduleId, schedule) => {
+  return api.put(`/api/practical-schedules/${scheduleId}`, schedule, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const deletePracticalSchedule = (scheduleId) => {
+  return api.delete(`/api/practical-schedules/${scheduleId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const generatePracticalSessions = (scheduleId) => {
+  return api.post(
+    `/api/practical-schedules/${scheduleId}/generate-sessions`,
+    null,
+    { headers: getAuthHeaders() }
+  );
+};
+
 // Add classroom
 export const createClassroom = (classroomData) => {
   return api.post("/api/classrooms", classroomData, {
