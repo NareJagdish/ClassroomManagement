@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Users,
   BookOpen,
+  School,
   CalendarDays,
   DoorOpen,
   LogOut,
@@ -96,6 +97,11 @@ function AdminDashboard() {
       name: "Courses",
       icon: <BookOpen size={19} />,
       path: "/courses",
+    },
+    {
+      name: "Programs",
+      icon: <School size={19} />,
+      path: "/programs",
     },
     {
       name: "Timetable",

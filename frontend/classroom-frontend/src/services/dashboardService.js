@@ -110,6 +110,36 @@ export const deleteStaff = (staffId) => {
 
 // ---------------- COURSE APIs ----------------
 
+export const getAllDepartments = () => {
+  return api.get("/api/departments", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getAllPrograms = () => {
+  return api.get("/api/programs", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const createProgram = (program) => {
+  return api.post("/api/programs", program, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const updateProgram = (programId, program) => {
+  return api.put(`/api/programs/${programId}`, program, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const deleteProgram = (programId) => {
+  return api.delete(`/api/programs/${programId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
 // Get all courses
 export const getAllCourses = () => {
   return api.get("/api/courses", {
