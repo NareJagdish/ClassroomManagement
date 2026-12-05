@@ -24,6 +24,13 @@ export const getClassSessions = () => {
   });
 };
 
+export const getTeacherLectures = (date) => {
+  return api.get("/api/teacher/daily-schedule/lectures", {
+    params: { date },
+    headers: getAuthHeaders(),
+  });
+};
+
 export const getPracticalSessions = () => {
   return api.get("/api/practical-sessions", {
     headers: getAuthHeaders(),

@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, LogOut, RefreshCw } from "lucide-react";
 
 import {
   getBookings,
-  getClassSessions,
+  getTeacherLectures,
   getPracticalSessions,
   releaseBooking,
   releaseClassSession,
@@ -78,7 +78,7 @@ function TeacherDashboard() {
 
     Promise.resolve()
       .then(() => Promise.all([
-        getClassSessions(),
+        getTeacherLectures(selectedDate),
         getPracticalSessions(),
         getBookings(),
       ]))
@@ -309,10 +309,18 @@ function TeacherDashboard() {
                           </span>
                         </div>
                         <p>
-                          {hasClassroom
-                            ? `Classroom ${session.classroomId}`
+                          {isLecture
+                            ? `Classroom ${session.roomNo}, ${session.buildingName}, Floor ${session.floorNo}`
+                            : hasClassroom
+                              ? `Classroom ${session.classroomId}`
                             : `Practical lab ${session.labId}`}
                         </p>
+                        {isLecture && (
+                          <p className="teacher-session-context">
+                            {session.courseName} ({session.courseCode}) · {session.streamName}
+                            {" - "}{session.studyYearName}
+                          </p>
+                        )}
                         <small>
                           {isLecture
                             ? `Schedule #${session.scheduleId}`

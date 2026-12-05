@@ -330,6 +330,11 @@
   font-size: 13px;
 }
 
+.teacher-session-details .teacher-session-context {
+  color: #334155;
+  font-weight: 600;
+}
+
 .teacher-status {
   padding: 3px 8px;
   border-radius: 999px;
