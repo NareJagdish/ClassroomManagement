@@ -15,6 +15,7 @@ import CourseManagement from "./pages/admin/CourseManagement";
 import ClassroomManagement from "./pages/admin/ClassroomManagement";
 import AcademicYearManagement from "./pages/admin/AcademicYearManagement";
 import TeacherDashboard from "./pages/teacher/TeacherDashboard";
+import AvailabilityDashboard from "./pages/nonTeaching/AvailabilityDashboard";
 
 // Component imports
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -125,6 +126,13 @@ function App() {
           <Route
             path="/teacher-dashboard"
             element={<TeacherDashboard />}
+          />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={["NON_TEACHING"]} />}>
+          <Route
+            path="/availability"
+            element={<AvailabilityDashboard />}
           />
         </Route>
 

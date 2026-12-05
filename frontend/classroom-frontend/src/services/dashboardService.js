@@ -66,6 +66,13 @@ export const releaseBooking = (bookingId) => {
   );
 };
 
+export const getRoomAvailability = (query) => {
+  return api.get("/api/availability", {
+    params: query,
+    headers: getAuthHeaders(),
+  });
+};
+
 // ---------------- STAFF APIs ----------------
 
 // Get all staff

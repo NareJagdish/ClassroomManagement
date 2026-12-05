@@ -84,7 +84,9 @@ function Login() {
         ? "/dashboard"
         : data.role === "TEACHING"
           ? "/teacher-dashboard"
-          : "/access-denied";
+          : data.role === "NON_TEACHING"
+            ? "/availability"
+            : "/access-denied";
       navigate(destination, { replace: true });
 
     } catch (err) {
