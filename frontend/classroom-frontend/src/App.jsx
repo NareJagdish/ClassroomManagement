@@ -51,6 +51,15 @@ function InactiveAccount() {
   );
 }
 
+function AccessDenied() {
+  return (
+    <main className="container py-5">
+      <h1>Access denied</h1>
+      <p>This account does not have access to the selected page.</p>
+    </main>
+  );
+}
+
 // Main Application
 function App() {
   return (
@@ -79,8 +88,12 @@ function App() {
           element={<InactiveAccount />}
         />
 
-        {/* Protected routes */}
-        <Route element={<ProtectedRoute />}>
+        <Route
+          path="/access-denied"
+          element={<AccessDenied />}
+        />
+
+        <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
           <Route
             path="/dashboard"
             element={<AdminDashboard />}
@@ -90,6 +103,21 @@ function App() {
             path="/staff"
             element={<StaffManagement />}
           />
+
+          <Route
+            path="/courses"
+            element={<CourseManagement />}
+          />
+
+          <Route
+            path="/classrooms"
+            element={<ClassroomManagement />}
+          />
+
+          <Route
+            path="/academic-years"
+            element={<AcademicYearManagement />}
+          />
         </Route>
 
         {/* Invalid routes */}
@@ -97,12 +125,6 @@ function App() {
           path="*"
           element={<Navigate to="/login" replace />}
         />
-
-        <Route path="/courses" element={<CourseManagement />} />
-
-        <Route path="/classrooms" element={<ClassroomManagement />}/>
-
-        <Route path="/academic-years" element={<AcademicYearManagement />}/>
 
       </Routes>
     </BrowserRouter>

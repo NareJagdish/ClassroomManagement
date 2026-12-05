@@ -1,7 +1,7 @@
 
 import { Navigate, Outlet } from "react-router-dom";
 
-function ProtectedRoute() {
+function ProtectedRoute({ allowedRoles }) {
   const token =
     localStorage.getItem("authToken") ||
     sessionStorage.getItem("authToken");
@@ -17,6 +17,10 @@ function ProtectedRoute() {
 
   if (user.status !== "ACTIVE") {
     return <Navigate to="/inactive" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/access-denied" replace />;
   }
 
   return <Outlet />;
