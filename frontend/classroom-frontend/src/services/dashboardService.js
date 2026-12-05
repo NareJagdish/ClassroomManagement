@@ -46,6 +46,26 @@ export const releasePracticalSession = (sessionId) => {
   );
 };
 
+export const getBookings = () => {
+  return api.get("/api/bookings", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const createBooking = (booking) => {
+  return api.post("/api/bookings", booking, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const releaseBooking = (bookingId) => {
+  return api.put(
+    `/api/bookings/${bookingId}/release`,
+    null,
+    { headers: getAuthHeaders() }
+  );
+};
+
 // ---------------- STAFF APIs ----------------
 
 // Get all staff
@@ -124,6 +144,18 @@ export const deleteCourse = (courseId) => {
 // Get all classrooms
 export const getAllClassrooms = () => {
   return api.get("/api/classrooms", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getAllPracticalLabs = () => {
+  return api.get("/api/practical-labs", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getAllProgramYears = () => {
+  return api.get("/api/program-years", {
     headers: getAuthHeaders(),
   });
 };

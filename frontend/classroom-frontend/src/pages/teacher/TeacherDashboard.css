@@ -80,6 +80,7 @@
 .teacher-week-controls {
   gap: 16px;
   margin-bottom: 20px;
+  flex-wrap: wrap;
 }
 
 .teacher-week-navigation {
@@ -99,6 +100,117 @@
 .teacher-refresh:disabled,
 .teacher-release:disabled {
   cursor: wait;
+  opacity: 0.6;
+}
+
+.teacher-new-booking {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+}
+
+.teacher-new-booking:hover {
+  background: #1d4ed8;
+}
+
+.teacher-booking-form {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.teacher-form-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.teacher-form-heading p,
+.teacher-form-note,
+.teacher-form-loading {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.teacher-form-heading p {
+  margin: 6px 0 16px;
+}
+
+.teacher-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.teacher-form-grid label {
+  display: grid;
+  gap: 6px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.teacher-form-grid input,
+.teacher-form-grid select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  color: #17233b;
+  font: inherit;
+  font-size: 13px;
+}
+
+.teacher-time-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.teacher-purpose-field {
+  grid-column: 1 / -1;
+}
+
+.teacher-form-note {
+  margin: 12px 0 0;
+  color: #92400e;
+}
+
+.teacher-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.teacher-form-actions button {
+  padding: 9px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.teacher-form-cancel {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #334155;
+}
+
+.teacher-form-submit {
+  border: 0;
+  background: #2563eb;
+  color: white;
+}
+
+.teacher-form-submit:disabled {
+  cursor: not-allowed;
   opacity: 0.6;
 }
 
@@ -234,6 +346,14 @@
     width: 100%;
     justify-content: space-between;
     gap: 6px;
+  }
+
+  .teacher-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-purpose-field {
+    grid-column: auto;
   }
 
   .teacher-week-navigation strong {

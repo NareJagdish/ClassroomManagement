@@ -3,11 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, LogOut, RefreshCw } from "lucide-react";
 
 import {
+  getBookings,
   getClassSessions,
   getPracticalSessions,
+  releaseBooking,
   releaseClassSession,
   releasePracticalSession,
 } from "../../services/dashboardService";
+import BookingForm from "./BookingForm";
 
 import "./TeacherDashboard.css";
 
@@ -31,6 +34,7 @@ const getErrorMessage = (error) =>
 const normalizeSessions = (
   classResponse,
   practicalResponse,
+  bookingResponse,
   firstDate,
   lastDate
 ) => {
@@ -44,8 +48,13 @@ const normalizeSessions = (
     kind: "practical",
     key: `practical-${session.practicalSessionId}`,
   }));
+  const bookings = bookingResponse.data.map((booking) => ({
+    ...booking,
+    kind: "booking",
+    key: `booking-${booking.bookingId}`,
+  }));
 
-  return [...lectures, ...practicals]
+  return [...lectures, ...practicals, ...bookings]
     .filter((session) =>
       session.sessionDate >= firstDate
       && session.sessionDate <= lastDate)
@@ -69,6 +78,7 @@ function TeacherDashboard() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
+  const [showBookingForm, setShowBookingForm] = useState(false);
 
   const weekEnd = useMemo(() => {
     const date = new Date(weekStart);
@@ -85,8 +95,9 @@ function TeacherDashboard() {
       .then(() => Promise.all([
         getClassSessions(),
         getPracticalSessions(),
+        getBookings(),
       ]))
-      .then(([classResponse, practicalResponse]) => {
+      .then(([classResponse, practicalResponse, bookingResponse]) => {
         if (!active) {
           return;
         }
@@ -94,6 +105,7 @@ function TeacherDashboard() {
         setSessions(normalizeSessions(
           classResponse,
           practicalResponse,
+          bookingResponse,
           firstDate,
           lastDate
         ));
@@ -134,10 +146,14 @@ function TeacherDashboard() {
     try {
       if (session.kind === "lecture") {
         await releaseClassSession(session.sessionId);
-      } else {
+      } else if (session.kind === "practical") {
         await releasePracticalSession(session.practicalSessionId);
+      } else {
+        await releaseBooking(session.bookingId);
       }
-      setMessage("Session released. Its template remains unchanged.");
+      setMessage(session.kind === "booking"
+        ? "Booking released. The room or lab is now available."
+        : "Session released. Its template remains unchanged.");
       setLoading(true);
       setRefreshCount((count) => count + 1);
     } catch (requestError) {
@@ -156,6 +172,13 @@ function TeacherDashboard() {
   };
 
   const handleRefresh = () => {
+    setLoading(true);
+    setRefreshCount((count) => count + 1);
+  };
+
+  const handleBookingCreated = () => {
+    setShowBookingForm(false);
+    setMessage("Booking created successfully.");
     setLoading(true);
     setRefreshCount((count) => count + 1);
   };
@@ -218,10 +241,23 @@ function TeacherDashboard() {
             <RefreshCw size={16} />
             Refresh
           </button>
+          <button
+            type="button"
+            className="teacher-new-booking"
+            onClick={() => setShowBookingForm((visible) => !visible)}
+          >
+            {showBookingForm ? "Close booking form" : "Book a room or lab"}
+          </button>
         </div>
 
         {error && <div className="teacher-alert error" role="alert">{error}</div>}
         {message && <div className="teacher-alert success" role="status">{message}</div>}
+        {showBookingForm && (
+          <BookingForm
+            onCancel={() => setShowBookingForm(false)}
+            onCreated={handleBookingCreated}
+          />
+        )}
 
         {loading ? (
           <p className="teacher-empty">Loading your schedule…</p>
@@ -242,14 +278,25 @@ function TeacherDashboard() {
                 <div className="teacher-session-list">
                   {daySessions.map((session) => {
                     const isLecture = session.kind === "lecture";
+                    const isPractical = session.kind === "practical";
+                    const isBooking = session.kind === "booking";
                     const id = isLecture
                       ? session.sessionId
-                      : session.practicalSessionId;
+                      : isPractical
+                        ? session.practicalSessionId
+                        : session.bookingId;
+                    const hasClassroom = isLecture
+                      || (isBooking && session.classroomId != null);
                     const startAt = new Date(
                       `${session.sessionDate}T${session.startTime}`
                     );
-                    const canRelease =
-                      session.status === "SCHEDULED" && startAt > new Date();
+                    const canRelease = (
+                      session.status === "SCHEDULED"
+                      || (isBooking && (
+                        session.status === "CONFIRMED"
+                        || session.status === "PENDING"
+                      ))
+                    ) && startAt > new Date();
                     const isBusy = busySession === session.key;
 
                     return (
@@ -260,20 +307,26 @@ function TeacherDashboard() {
                         </div>
                         <div className="teacher-session-details">
                           <div className="teacher-session-title">
-                            <strong>{isLecture ? "Lecture" : "Practical"}</strong>
+                            <strong>
+                              {isBooking
+                                ? "Booking"
+                                : isLecture ? "Lecture" : "Practical"}
+                            </strong>
                             <span className={`teacher-status ${session.status?.toLowerCase()}`}>
                               {session.status}
                             </span>
                           </div>
                           <p>
-                            {isLecture
+                            {hasClassroom
                               ? `Classroom ${session.classroomId}`
                               : `Practical lab ${session.labId}`}
                           </p>
                           <small>
                             {isLecture
                               ? `Schedule #${session.scheduleId}`
-                              : `Practical schedule #${session.practicalScheduleId}`}
+                              : isPractical
+                                ? `Practical schedule #${session.practicalScheduleId}`
+                                : "Personal booking"}
                           </small>
                         </div>
                         {canRelease && (
