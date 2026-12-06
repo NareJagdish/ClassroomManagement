@@ -259,16 +259,25 @@ public class ClassSessionServiceImpl implements ClassSessionService {
                         "The teacher or program year already has a practical at this time");
             }
 
-            if (!bookingRepository.findConflictingBookings(
-                    classSession.getSessionDate(),
-                    classSession.getStartTime(),
-                    classSession.getEndTime(),
-                    classSession.getClassroomId(),
-                    null,
-                    null
-            ).isEmpty()) {
+            List<Booking> conflictingBookings =
+                    bookingRepository.findConflictingBookings(
+                            classSession.getSessionDate(),
+                            classSession.getStartTime(),
+                            classSession.getEndTime(),
+                            classSession.getClassroomId(),
+                            null,
+                            null
+                    );
+            if (!conflictingBookings.isEmpty()) {
+                Booking conflict = conflictingBookings.get(0);
                 throw new BadRequestException(
-                        "The selected classroom is already booked for this time");
+                        "Booking #" + conflict.getBookingId()
+                                + " (" + conflict.getStatus()
+                                + ") reserves the classroom on "
+                                + conflict.getBookingDate() + " from "
+                                + conflict.getStartTime() + " to "
+                                + conflict.getEndTime()
+                                + ". Release or cancel this booking before generating the lecture.");
             }
         }
 
