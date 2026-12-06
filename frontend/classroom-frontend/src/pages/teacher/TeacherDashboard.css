@@ -1,8 +1,117 @@
-.teacher-dashboard {
+.teacher-app {
   min-height: 100vh;
-  padding: 36px max(24px, calc((100vw - 1100px) / 2));
   background: #f1f5f9;
   color: #17233b;
+}
+
+.teacher-app-header {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px clamp(20px, 4vw, 48px);
+  border-bottom: 1px solid #e2e8f0;
+  background: white;
+}
+
+.teacher-brand,
+.teacher-account {
+  display: flex;
+  align-items: center;
+}
+
+.teacher-brand {
+  gap: 10px;
+  color: #1d4ed8;
+}
+
+.teacher-brand div,
+.teacher-account > span {
+  display: grid;
+  gap: 2px;
+}
+
+.teacher-brand strong {
+  color: #17233b;
+  font-size: 15px;
+  letter-spacing: 0.6px;
+}
+
+.teacher-brand span,
+.teacher-account small {
+  color: #64748b;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.teacher-account {
+  gap: 18px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.teacher-account small {
+  letter-spacing: 0;
+}
+
+.teacher-app-layout {
+  display: grid;
+  min-height: calc(100vh - 72px);
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+
+.teacher-sidebar {
+  padding: 26px 14px;
+  border-right: 1px solid #e2e8f0;
+  background: white;
+}
+
+.teacher-sidebar-label {
+  margin: 0 12px 12px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.teacher-sidebar nav {
+  display: grid;
+  gap: 6px;
+}
+
+.teacher-sidebar-link {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.teacher-sidebar-link:hover {
+  background: #f8fafc;
+  color: #1d4ed8;
+}
+
+.teacher-sidebar-link.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.teacher-dashboard {
+  min-width: 0;
+  min-height: calc(100vh - 72px);
+  padding: 36px clamp(20px, 4vw, 48px);
 }
 
 .teacher-header,
@@ -364,6 +473,52 @@
 }
 
 @media (max-width: 640px) {
+  .teacher-app-header {
+    padding: 12px 14px;
+  }
+
+  .teacher-account {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .teacher-account small {
+    font-size: 9px;
+  }
+
+  .teacher-account .teacher-logout {
+    padding: 8px;
+    font-size: 0;
+  }
+
+  .teacher-account .teacher-logout svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .teacher-app-layout {
+    display: block;
+  }
+
+  .teacher-sidebar {
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .teacher-sidebar-label {
+    display: none;
+  }
+
+  .teacher-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-sidebar-link {
+    justify-content: center;
+    padding: 0 8px;
+  }
+
   .teacher-dashboard {
     padding: 22px 14px;
   }
