@@ -246,20 +246,6 @@
   opacity: 0.6;
 }
 
-.teacher-new-booking {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: #2563eb;
-  color: white;
-  cursor: pointer;
-  font: inherit;
-}
-
-.teacher-new-booking:hover {
-  background: #1d4ed8;
-}
-
 .teacher-booking-form {
   margin: 20px 0;
   padding: 20px;
@@ -288,6 +274,77 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+.teacher-availability-criteria {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.teacher-resource-selection {
+  margin: 20px 0;
+}
+
+.teacher-resource-selection h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.teacher-resource-selection > p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.teacher-resource-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.teacher-resource-option {
+  display: grid;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid #d5deea;
+  border-radius: 9px;
+  background: white;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.teacher-resource-option:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.teacher-resource-option.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 1px #2563eb;
+}
+
+.teacher-resource-option small {
+  color: #64748b;
+}
+
+.teacher-resource-type {
+  color: #1d4ed8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.teacher-resource-message {
+  margin: 12px 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.teacher-resource-message.error {
+  color: #991b1b;
 }
 
 .teacher-form-grid label {
@@ -401,20 +458,29 @@
 }
 
 .teacher-session {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: stretch;
   gap: 18px;
   padding: 16px;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
+  background: white;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
 }
 
-.teacher-session + .teacher-session {
-  margin-top: 8px;
+.teacher-session-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
 }
 
 .teacher-session-time {
-  display: grid;
-  min-width: 72px;
-  gap: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   color: #1e293b;
 }
 
@@ -466,6 +532,7 @@
 .teacher-release {
   border-color: #bfdbfe;
   color: #1d4ed8;
+  align-self: flex-start;
 }
 
 .teacher-release:hover {
@@ -546,6 +613,10 @@
     grid-template-columns: 1fr;
   }
 
+  .teacher-availability-criteria {
+    grid-template-columns: 1fr;
+  }
+
   .teacher-purpose-field {
     grid-column: auto;
   }
@@ -557,16 +628,10 @@
   }
 
   .teacher-session {
-    align-items: flex-start;
-    flex-wrap: wrap;
     gap: 12px;
   }
 
   .teacher-session-details {
-    flex-basis: calc(100% - 90px);
-  }
-
-  .teacher-release {
-    margin-left: 90px;
+    flex-basis: auto;
   }
 }

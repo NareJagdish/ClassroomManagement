@@ -51,6 +51,7 @@ const normalizeSessions = (
   }));
   const bookings = bookingResponse.data.map((booking) => ({
     ...booking,
+    sessionDate: booking.bookingDate,
     kind: "booking",
     key: `booking-${booking.bookingId}`,
   }));
@@ -179,6 +180,10 @@ function TeacherDashboard() {
   };
 
   const selectSection = (section) => {
+    if (section === activeSection) {
+      return;
+    }
+
     setActiveSection(section);
     setError("");
     setMessage("");

@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 
 import {
   createBooking,
-  getAllClassrooms,
   getAllCourses,
-  getAllPracticalLabs,
   getAllPrograms,
   getAllProgramYears,
+  getRoomAvailability,
 } from "../../services/dashboardService";
 
 const getErrorMessage = (error, fallback) =>
@@ -18,41 +17,42 @@ const getLocalDate = () => {
 };
 
 function BookingForm({ onCancel, onCreated }) {
-  const [resourceType, setResourceType] = useState("classroom");
-  const [resourceId, setResourceId] = useState("");
   const [bookingDate, setBookingDate] = useState(getLocalDate);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
+  const [selectedResource, setSelectedResource] = useState(null);
   const [courseId, setCourseId] = useState("");
   const [programYearId, setProgramYearId] = useState("");
   const [purpose, setPurpose] = useState("");
   const [options, setOptions] = useState({
-    classrooms: [],
-    labs: [],
     courses: [],
     programs: [],
     programYears: [],
   });
   const [loadingOptions, setLoadingOptions] = useState(true);
+  const [availableResources, setAvailableResources] = useState([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilitySearched, setAvailabilitySearched] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const validTimeRange = Boolean(
+    bookingDate && startTime && endTime && endTime > startTime
+  );
 
   useEffect(() => {
     let active = true;
 
     Promise.resolve()
       .then(() => Promise.all([
-        getAllClassrooms(),
-        getAllPracticalLabs(),
         getAllCourses(),
         getAllPrograms(),
         getAllProgramYears(),
       ]))
-      .then(([classrooms, labs, courses, programs, programYears]) => {
+      .then(([courses, programs, programYears]) => {
         if (active) {
           setOptions({
-            classrooms: classrooms.data.filter((item) => item.status === "ACTIVE"),
-            labs: labs.data.filter((item) => item.status === "ACTIVE"),
             courses: courses.data.filter((item) => item.status === "ACTIVE"),
             programs: programs.data,
             programYears: programYears.data.filter((item) => item.status === "ACTIVE"),
@@ -78,24 +78,81 @@ function BookingForm({ onCancel, onCreated }) {
     };
   }, []);
 
-  const availableResources = resourceType === "classroom"
-    ? options.classrooms
-    : options.labs;
+  useEffect(() => {
+    if (!validTimeRange) {
+      return undefined;
+    }
+
+    let active = true;
+    const timeoutId = setTimeout(() => {
+      setAvailabilityLoading(true);
+      setAvailabilityError("");
+
+      getRoomAvailability({
+        date: bookingDate,
+        startTime: `${startTime}:00`,
+        endTime: `${endTime}:00`,
+      })
+        .then((response) => {
+          if (active) {
+            setAvailableResources(
+              response.data.filter((resource) => resource.available)
+            );
+            setAvailabilitySearched(true);
+          }
+        })
+        .catch((requestError) => {
+          if (active) {
+            setAvailableResources([]);
+            setAvailabilitySearched(true);
+            setAvailabilityError(getErrorMessage(
+              requestError,
+              "Unable to check resource availability."
+            ));
+          }
+        })
+        .finally(() => {
+          if (active) {
+            setAvailabilityLoading(false);
+          }
+        });
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+    };
+  }, [bookingDate, endTime, startTime, validTimeRange]);
+
+  const updateAvailabilityCriteria = (setter, value) => {
+    setter(value);
+    setSelectedResource(null);
+    setAvailableResources([]);
+    setAvailabilitySearched(false);
+    setAvailabilityError("");
+    setAvailabilityLoading(false);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
 
-    if (endTime <= startTime) {
+    if (!validTimeRange) {
       setError("End time must be later than start time.");
+      return;
+    }
+
+    if (!selectedResource) {
+      setError("Select an available classroom or lab.");
       return;
     }
 
     setSubmitting(true);
     try {
+      const isClassroom = selectedResource.resourceType === "CLASSROOM";
       await createBooking({
-        classroomId: resourceType === "classroom" ? Number(resourceId) : null,
-        labId: resourceType === "lab" ? Number(resourceId) : null,
+        classroomId: isClassroom ? selectedResource.resourceId : null,
+        labId: isClassroom ? null : selectedResource.resourceId,
         courseId: Number(courseId),
         programYearId: Number(programYearId),
         bookingDate,
@@ -115,62 +172,100 @@ function BookingForm({ onCancel, onCreated }) {
     <form className="teacher-booking-form" onSubmit={handleSubmit}>
       <div className="teacher-form-heading">
         <h2>Book a classroom or lab</h2>
-        <p>Conflicts with scheduled sessions and active bookings are checked automatically.</p>
+        <p>Choose a date and time to see available classrooms and labs.</p>
       </div>
 
       {error && <div className="teacher-alert error" role="alert">{error}</div>}
 
+      <div className="teacher-form-grid teacher-availability-criteria">
+        <label>
+          Date
+          <input
+            type="date"
+            required
+            min={getLocalDate()}
+            value={bookingDate}
+            onChange={(event) =>
+              updateAvailabilityCriteria(setBookingDate, event.target.value)}
+          />
+        </label>
+        <label>
+          Start time
+          <input
+            type="time"
+            required
+            value={startTime}
+            onChange={(event) =>
+              updateAvailabilityCriteria(setStartTime, event.target.value)}
+          />
+        </label>
+        <label>
+          End time
+          <input
+            type="time"
+            required
+            value={endTime}
+            onChange={(event) =>
+              updateAvailabilityCriteria(setEndTime, event.target.value)}
+          />
+        </label>
+      </div>
+
+      <section className="teacher-resource-selection" aria-live="polite">
+        <h3>Available classrooms and labs</h3>
+        {!bookingDate || !startTime || !endTime ? (
+          <p>Enter a date, start time, and end time to check availability.</p>
+        ) : endTime <= startTime ? (
+          <p className="teacher-resource-message error">
+            End time must be later than start time.
+          </p>
+        ) : availabilityLoading ? (
+          <p className="teacher-resource-message">Checking availability…</p>
+        ) : availabilityError ? (
+          <p className="teacher-resource-message error" role="alert">
+            {availabilityError}
+          </p>
+        ) : availabilitySearched && availableResources.length === 0 ? (
+          <p className="teacher-resource-message">
+            No classrooms or labs are available for this date and time.
+          </p>
+        ) : availabilitySearched ? (
+          <div className="teacher-resource-options" role="group" aria-label="Select an available resource">
+            {availableResources.map((resource) => {
+              const resourceKey = `${resource.resourceType}-${resource.resourceId}`;
+              const isSelected = selectedResource
+                && `${selectedResource.resourceType}-${selectedResource.resourceId}` === resourceKey;
+
+              return (
+                <button
+                  type="button"
+                  className={`teacher-resource-option${isSelected ? " selected" : ""}`}
+                  key={resourceKey}
+                  aria-pressed={Boolean(isSelected)}
+                  onClick={() => {
+                    setSelectedResource(resource);
+                    setError("");
+                  }}
+                >
+                  <span className="teacher-resource-type">
+                    {resource.resourceType === "CLASSROOM" ? "Classroom" : "Practical lab"}
+                  </span>
+                  <strong>{resource.name}</strong>
+                  <small>{resource.buildingName}</small>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="teacher-resource-message">Preparing availability check…</p>
+        )}
+      </section>
+
       {loadingOptions ? (
-        <p className="teacher-form-loading">Loading booking options…</p>
+        <p className="teacher-form-loading">Loading booking details…</p>
       ) : (
         <>
           <div className="teacher-form-grid">
-            <label>
-              Resource type
-              <select
-                value={resourceType}
-                onChange={(event) => {
-                  setResourceType(event.target.value);
-                  setResourceId("");
-                }}
-              >
-                <option value="classroom">Classroom</option>
-                <option value="lab">Practical lab</option>
-              </select>
-            </label>
-
-            <label>
-              Resource
-              <select
-                required
-                value={resourceId}
-                onChange={(event) => setResourceId(event.target.value)}
-              >
-                <option value="">Select a resource</option>
-                {availableResources.map((resource) => (
-                  <option
-                    key={resource.classroomId || resource.labId}
-                    value={resource.classroomId || resource.labId}
-                  >
-                    {resourceType === "classroom"
-                      ? `${resource.roomNo} — ${resource.buildingName}`
-                      : `${resource.labCode} — ${resource.labName}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              Date
-              <input
-                type="date"
-                required
-                min={getLocalDate()}
-                value={bookingDate}
-                onChange={(event) => setBookingDate(event.target.value)}
-              />
-            </label>
-
             <label>
               Subject
               <select
@@ -207,28 +302,6 @@ function BookingForm({ onCancel, onCreated }) {
                 })}
               </select>
             </label>
-
-            <div className="teacher-time-fields">
-              <label>
-                Start time
-                <input
-                  type="time"
-                  required
-                  value={startTime}
-                  onChange={(event) => setStartTime(event.target.value)}
-                />
-              </label>
-              <label>
-                End time
-                <input
-                  type="time"
-                  required
-                  value={endTime}
-                  onChange={(event) => setEndTime(event.target.value)}
-                />
-              </label>
-            </div>
-
             <label className="teacher-purpose-field">
               Purpose
               <input
@@ -241,11 +314,9 @@ function BookingForm({ onCancel, onCreated }) {
             </label>
           </div>
 
-          {(availableResources.length === 0
-            || options.courses.length === 0
-            || options.programYears.length === 0) && (
+          {(options.courses.length === 0 || options.programYears.length === 0) && (
             <p className="teacher-form-note">
-              Some active master data is unavailable. Ask an administrator to add it before booking.
+              Active subjects or study years are unavailable. Ask an administrator to add them before booking.
             </p>
           )}
 
@@ -257,7 +328,7 @@ function BookingForm({ onCancel, onCreated }) {
               type="submit"
               className="teacher-form-submit"
               disabled={submitting
-                || !availableResources.length
+                || !selectedResource
                 || !options.courses.length
                 || !options.programYears.length}
             >
